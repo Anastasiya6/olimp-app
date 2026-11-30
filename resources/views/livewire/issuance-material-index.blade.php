@@ -213,8 +213,8 @@
                 </a>
                 {{-- ТАБЛИЦЯ --}}
                 <div class="overflow-hidden rounded-lg border border-[#a8c8c5] bg-white shadow-sm">
-                <div class="overflow-x-auto">
-                <table class="catalog-table">
+                <div>
+                <table class="catalog-table issuance-index-table">
                     <thead>
                     <tr>
                         <th scope="col">На друк</th>

@@ -10,6 +10,10 @@ class PlanTaskDetailSpecificationNormController extends Controller
 {
     public function planTaskDetailSpecificationNorm($order_name_id,$sender_department,$receiver_department,$type_report_in,$with_purchased,$with_material_purchased,PlanTaskDetailSpecificationNormService $service, PlanTaskReportRequest $request)
     {
-        $service->detailSpecificationNorm($order_name_id,$sender_department,$receiver_department,$type_report_in,$with_purchased,$with_material_purchased,$request->sectionId());
+        $service->detailSpecificationNorm(
+            $order_name_id, $sender_department, $receiver_department, $type_report_in,
+            $with_purchased, $with_material_purchased, $request->sectionId(),
+            (int) $request->validated('kit_quantity', 1),
+        );
     }
 }

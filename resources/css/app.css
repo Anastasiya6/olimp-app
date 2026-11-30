@@ -393,6 +393,59 @@ label:has(> input.compact-search) > span,
     overflow-wrap: normal;
 }
 
+.issuance-materials-page .issuance-index-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.issuance-materials-page .issuance-index-table th,
+.issuance-materials-page .issuance-index-table td {
+    padding: 6px 3px;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.issuance-materials-page .issuance-index-table tr > :is(:first-child, :nth-child(8), :last-child):not([colspan]),
+.issuance-materials-page .issuance-index-table .issuance-id-column {
+    width: 4%;
+}
+.issuance-materials-page .issuance-index-table .issuance-date-column {
+    width: 7%;
+    min-width: 0;
+}
+.issuance-materials-page .issuance-index-table .issuance-date-column span {
+    white-space: normal;
+}
+.issuance-materials-page .issuance-index-table :is(.issuance-author-column, .issuance-order-column, .issuance-posting-column) {
+    width: 7%;
+}
+.issuance-materials-page .issuance-index-table .issuance-author-column,
+.issuance-materials-page .issuance-index-table td.issuance-detail-column {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.issuance-materials-page .issuance-index-table .issuance-detail-column {
+    min-width: 0;
+}
+.issuance-materials-page .issuance-index-table .issuance-details-column {
+    width: 12%;
+    min-width: 0;
+}
+.issuance-materials-page .issuance-index-table td:nth-child(n + 12) {
+    padding: 2px 1px;
+    text-align: center;
+    vertical-align: middle;
+}
+.issuance-materials-page .issuance-index-table .catalog-button {
+    max-width: 100%;
+    min-height: 26px;
+    padding: 2px 3px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .issuance-document-page .catalog-table td {
     padding: 10px 8px;
     font-size: 14px;
@@ -401,6 +454,21 @@ label:has(> input.compact-search) > span,
 .issuance-document-page .catalog-table th {
     padding-left: 8px;
     padding-right: 8px;
+}
+.issuance-document-page .catalog-table .issuance-document-detail-column {
+    width: 14rem;
+    max-width: 14rem;
+    white-space: normal;
+}
+.issuance-document-page .catalog-table .issuance-document-applicability-column,
+.issuance-document-page .catalog-table .issuance-document-norm-column {
+    width: 1%;
+    padding-inline: 2px;
+}
+.issuance-document-page .catalog-table td.issuance-document-applicability-column,
+.issuance-document-page .catalog-table td.issuance-document-norm-column,
+.issuance-document-page .catalog-table .issuance-document-total-column {
+    white-space: nowrap;
 }
 .issuance-document-page .catalog-table .catalog-button {
     min-height: 36px;

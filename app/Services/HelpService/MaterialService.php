@@ -287,6 +287,7 @@ class MaterialService
                                 $this->all_materials[] = array(
                                     'type' => $type,
                                     'detail' => $this->type_group == 'detail' ? $specification->designations->designation : $specification->designationEntry->designation,
+                                    'detail_name' => $specification->designationEntry->name,
                                     'material' => $specification->designationEntry->name,
                                     'material_id' => $this->type_group == 'detail' ? $specification->designationEntry->name : $specification->designationEntry->id . $type,
                                     'designation_id' => $specification->designationEntry->id,
@@ -344,7 +345,7 @@ class MaterialService
                 $this->all_materials[] = array(
                     'type' => $array_material['type'],
                     'detail' => $designation->designation,
-                    //'designation_name' => $designation_name.$designation ?? '',
+                    'detail_name' => $designation->name,
                     'designation_id' => $array_material['designation_id'] ?? null,
                     'purchase_id' => $array_material['purchase_id'] ?? null,
                     'quantity_per_product' => $quantityPerProduct,
@@ -399,7 +400,7 @@ class MaterialService
                     return [
                             'type' => $group->first()['type'],
                             'detail' => $group->pluck('detail')->unique()->implode(', '),
-                            //'designation_name' => $group->pluck('designation_name')->unique()->implode(', '),
+                            'detail_names' => $group->pluck('detail_name', 'detail')->toArray(),
                             'designation_id' => $group->first()['designation_id'],
                             'purchase_id' => $group->first()['purchase_id'] ?? null,
                             'material' => $group->first()['material'],

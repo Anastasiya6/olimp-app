@@ -12,6 +12,7 @@ class PlanTaskReportRequest extends FormRequest
         return [
             'section_id' => ['nullable', 'integer', Rule::exists('sections', 'id')
                 ->where('department_id', $this->route('sender_department') ?? $this->route('department'))],
+            'kit_quantity' => ['sometimes', 'required', 'integer', 'min:1'],
         ];
     }
 

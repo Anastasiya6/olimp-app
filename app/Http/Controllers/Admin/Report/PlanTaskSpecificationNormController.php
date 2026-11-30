@@ -10,7 +10,11 @@ class PlanTaskSpecificationNormController extends Controller
 {
     public function planTaskSpecificationNorm($order_name_id,$sender_department,$receiver_department,$type_report_in,$with_purchased,$with_material_purchased,PlanTaskSpecificationNormService $service, PlanTaskReportRequest $request)
     {
-        $fileName = $service->specificationNorm($order_name_id,$sender_department,$receiver_department,$type_report_in,$with_purchased,$with_material_purchased,$request->sectionId());
+        $fileName = $service->specificationNorm(
+            $order_name_id, $sender_department, $receiver_department, $type_report_in,
+            $with_purchased, $with_material_purchased, $request->sectionId(),
+            (int) $request->validated('kit_quantity', 1),
+        );
 
         if($type_report_in == 'Excel'){
 

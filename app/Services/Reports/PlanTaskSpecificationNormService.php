@@ -12,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class PlanTaskSpecificationNormService
 {
-    public $width = array(30,120,20,50,50,10);
+    public $width = array(26,100,16,45,43,36,11);
 
     public $height = 10;
 
@@ -22,23 +22,26 @@ class PlanTaskSpecificationNormService
         'Найменування матеріалів',
         'Од.вимірювання',
         'Норма витрат на виріб',
-        'Разом * коеф.',
+        'Норма × кількість комплектів',
+        'Разом з коефіцієнтом',
         'Цех'];
 
-    private array $widthExcel = array(15,60,8,15,15,5);
+    private array $widthExcel = array(15,60,18,26,32,26,8);
 
     // Заголовок таблицы
     public $header1 = ['Код 1С',
         'Найменування матеріалів',
         'Од.',
-        'Норма витрат на виріб',
-        'Разом * коеф.',
+        'Норма витрат',
+        'Норма × кількість',
+        'Разом з',
         'Цех'];
     public $header2 = ['',
         '',
         'вимір.',
-        '',
-        '',
+        'на виріб',
+        'комплектів',
+        'коефіцієнтом',
         ''];
     public $pdf = null;
 
@@ -76,7 +79,7 @@ class PlanTaskSpecificationNormService
 
     }
 
-    public function specificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null)
+    public function specificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null, int $kitQuantity = 1)
     {
         $this->sender_department_id = $sender_department_id;
 
@@ -102,17 +105,17 @@ class PlanTaskSpecificationNormService
 
         if($type_report_in === 'Pdf'){
 
-            $this->getPdf($records, $sectionId);
+            $this->getPdf($records, $sectionId, $kitQuantity);
 
         }elseif($type_report_in === 'Excel'){
 
-            return $this->getExcel($records, $sectionId);
+            return $this->getExcel($records, $sectionId, $kitQuantity);
 
         }
 
     }
 
-    private function getPdf($materials, ?int $sectionId)
+    private function getPdf($materials, ?int $sectionId, int $kitQuantity)
     {
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
 
@@ -129,11 +132,10 @@ class PlanTaskSpecificationNormService
 
             $this->pdf->MultiCell($this->width[2], $this->height,$item['unit'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
 
-            $this->pdf->MultiCell($this->width[3], $this->height, $item['sort'] == 0 ? $item['print_number'] . $item['multiplier_str'] . ' = ' :  $item['print_number']/*$item['sort'] == 0 ? $item['quantity_norm']. $multiplier_str . ' = ' : */, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[4], $this->height, $item['sort'] == 0 ? round($item['print_value'] * $item['multiplier'],3) : $item['print_value'] /*$item['sort'] == 0 ? round($item['quantity_norm'] * $multiplier,3) : ''*/, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[5], $this->height, $this->sender_department_number, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+            [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
+            foreach ([$item['print_number'], $kitCalculation, $totalWithCoefficient, $this->sender_department_number] as $column => $value) {
+                $this->pdf->MultiCell($this->width[$column + 3], $this->height, $value, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+            }
 
             $this->pdf->Ln();
         }
@@ -141,35 +143,27 @@ class PlanTaskSpecificationNormService
         $this->pdf->Output('specification_norm_'.$order_number->name.'.pdf', 'I');
     }
 
-    private function getExcel($materials, ?int $sectionId)
+    private function getExcel($materials, ?int $sectionId, int $kitQuantity)
     {
         // Новый объект Spreadsheet
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
         $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId);
-        $sheet->mergeCells('A1:F1');
+        $sheet->mergeCells('A1:G1');
         $sheet->setCellValue('A1', $heading);
 
 
         // Заголовки
-        $sheet->setCellValue('A2', $this->headerExcel[0]);
-        $sheet->setCellValue('B2', $this->headerExcel[1]);
-        $sheet->setCellValue('C2', $this->headerExcel[2]);
-        $sheet->setCellValue('D2', $this->headerExcel[3]);
-        $sheet->setCellValue('E2', $this->headerExcel[4]);
-        $sheet->setCellValue('F2', $this->headerExcel[5]);
+        $sheet->fromArray($this->headerExcel, null, 'A2');
 
         // Устанавливаем стили для заголовков
-        $sheet->getStyle('A1:F2')->getFont()->setBold(true);
+        $sheet->getStyle('A1:G2')->getFont()->setBold(true);
 
 
-        $sheet->getColumnDimension('A')->setWidth($this->widthExcel[0]);
-        $sheet->getColumnDimension('B')->setWidth($this->widthExcel[1]);
-        $sheet->getColumnDimension('C')->setWidth($this->widthExcel[2]);
-        $sheet->getColumnDimension('D')->setWidth($this->widthExcel[3]);
-        $sheet->getColumnDimension('E')->setWidth($this->widthExcel[4]);
-        $sheet->getColumnDimension('F')->setWidth($this->widthExcel[5]);
+        foreach ($this->widthExcel as $column => $width) {
+            $sheet->getColumnDimensionByColumn($column + 1)->setWidth($width);
+        }
 
         // Заполнение данными
         $row = 3;
@@ -178,9 +172,11 @@ class PlanTaskSpecificationNormService
             $sheet->setCellValue('A' . $row, $item['code_1c']);
             $sheet->setCellValue('B' . $row, $item['material']);
             $sheet->setCellValue('C' . $row, $item['unit']);
-            $sheet->setCellValue('D' . $row, $item['sort'] == 0 ? $item['print_number'] . $item['multiplier_str'] . ' = ' :  $item['print_number']);
-            $sheet->setCellValue('E' . $row,  $item['sort'] == 0 ? $item['print_value'] * $item['multiplier'] : '');
-            $sheet->setCellValue('F' . $row, $this->sender_department_number);
+            [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
+            $sheet->setCellValue('D' . $row, $item['print_number']);
+            $sheet->setCellValue('E' . $row, $kitCalculation);
+            $sheet->setCellValue('F' . $row, $totalWithCoefficient);
+            $sheet->setCellValue('G' . $row, $this->sender_department_number);
             $row++;
         }
 

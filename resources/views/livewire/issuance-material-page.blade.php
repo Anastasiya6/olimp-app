@@ -264,12 +264,14 @@
                     <table class="catalog-table">
                         <thead>
                         <tr>
-                            <th scope="col">Деталь</th>
+                            <th scope="col" class="issuance-document-detail-column">Деталь</th>
                             <th scope="col">Матеріал</th>
+                            <th scope="col">Норма на деталь</th>
+                            <th scope="col" class="issuance-document-applicability-column">Засто&shy;совн.</th>
                             <th scope="col">Норма витрат на виріб</th>
                             <th scope="col">К-сть</th>
                             <th scope="col">Од.</th>
-                            <th scope="col">Норма</th>
+                            <th scope="col" class="issuance-document-norm-column">Заг. норма</th>
                             <th scope="col">Множник</th>
                             <th scope="col"></th>
                             <th scope="col">Проведення</th>
@@ -298,47 +300,57 @@
                                     $taken = $selectedMaterials['designation_id'][$material['designation_id']] ?? 0;
                                 }
                             @endphp
-                            <tr class="{{ $hasTaken ? 'issuance-material-taken' : '' }}">
-                                <td>{{ $material['detail'] }}</td>
-                                <td>{{ $material['material'] }}</td>
-                                <td>{{ $material['print_value'] / $quantity }}</td>
-                                <td>{{ $quantity }}</td>
-                                <td>{{ $material['unit'] }}</td>
-                                <td>{{ $material['print_value']  }}</td>
-                                <td>{{ $material['multiplier_str'] }}</td>
-                                <td>{{ $material['multiplier'] ? $material['print_value'] * $material['multiplier'] : $material['print_value']}}</td>
-                                <td>
-                                    @if(!$hasTaken)
-                                        <x-catalog.button variant="primary"
-                                            wire:click="openModal('{{ $index }}')"
+                            @foreach($material['specification_quantity'] as $detail => $quantityPerProduct)
+                                <tr class="{{ $hasTaken ? 'issuance-material-taken' : '' }}">
+                                    <td class="issuance-document-detail-column">
+                                        {{ $detail }}@if(!empty($material['detail_names'][$detail])) — {{ $material['detail_names'][$detail] }}@endif
+                                    </td>
+                                    @if($loop->first)
+                                        <td rowspan="{{ $loop->count }}">{{ $material['material'] }}</td>
+                                    @endif
+                                    <td>{{ $material['norm_list'][$detail] }}</td>
+                                    <td class="issuance-document-applicability-column">{{ $quantityPerProduct }}</td>
+                                    @if($loop->first)
+                                        <td rowspan="{{ $loop->count }}">{{ $material['print_value'] / $quantity }}</td>
+                                        <td rowspan="{{ $loop->count }}">{{ $quantity }}</td>
+                                        <td rowspan="{{ $loop->count }}">{{ $material['unit'] }}</td>
+                                        <td rowspan="{{ $loop->count }}" class="issuance-document-norm-column">{{ $material['print_value'] }}</td>
+                                        <td rowspan="{{ $loop->count }}">{{ $material['multiplier_str'] }}</td>
+                                        <td rowspan="{{ $loop->count }}" class="issuance-document-total-column">{{ $material['multiplier'] ? $material['print_value'] * $material['multiplier'] : $material['print_value'] }}</td>
+                                        <td rowspan="{{ $loop->count }}">
+                                            @if(!$hasTaken)
+                                                <x-catalog.button variant="primary"
+                                                    wire:click="openModal('{{ $index }}')"
 
-                                        >
-                                            Видати матеріал
-                                        </x-catalog.button>
-                                    @endif
-                                    @if($isEdit && $hasTaken)
-                                        <x-catalog.button variant="primary"
-                                        wire:click="openEditModal('{{ $index }}')">
-                                            Редагувати
-                                        </x-catalog.button>
-                                    @endif
-                                    @if($hasTaken)
-                                        <div class="text-xs text-green-600 mt-1">
-                                            Видано: {{ $taken }}
-                                        </div>
-                                    @endif
+                                                >
+                                                    Видати матеріал
+                                                </x-catalog.button>
+                                            @endif
+                                            @if($isEdit && $hasTaken)
+                                                <x-catalog.button variant="primary"
+                                                wire:click="openEditModal('{{ $index }}')">
+                                                    Редагувати
+                                                </x-catalog.button>
+                                            @endif
+                                            @if($hasTaken)
+                                                <div class="text-xs text-green-600 mt-1">
+                                                    Видано: {{ $taken }}
+                                                </div>
+                                            @endif
 
-                                    @if($hasTaken)
-                                        <x-catalog.button variant="secondary"
-                                            wire:click="removeMaterial('{{ $material['material_id'] }}')"
-                                            class="mt-1"
-                                        >
-                                            Відмінити
-                                        </x-catalog.button>
+                                            @if($hasTaken)
+                                                <x-catalog.button variant="secondary"
+                                                    wire:click="removeMaterial('{{ $material['material_id'] }}')"
+                                                    class="mt-1"
+                                                >
+                                                    Відмінити
+                                                </x-catalog.button>
 
+                                            @endif
+                                        </td>
                                     @endif
-                                </td>
-                            </tr>
+                                </tr>
+                            @endforeach
                         @endforeach
                         {{-- Підключаємо модалку як окремий компонент --}}
 

@@ -10,7 +10,7 @@ use App\Services\HelpService\PDFService;
 
 class PlanTaskDetailSpecificationNormService
 {
-    public $width = array(100,70,20,50,50,10);
+    public $width = array(76,50,16,45,43,36,11);
 
     public $height = 10;
 
@@ -20,14 +20,16 @@ class PlanTaskDetailSpecificationNormService
     public $header1 = ['Матеріал',
         'Номер деталі',
         'Од.',
-        'Норма витрат на виріб',
-        'Разом * коеф.',
+        'Норма витрат',
+        'Норма × кількість',
+        'Разом з',
         'Цех'];
     public $header2 = ['',
         '',
         'вимір.',
-        '',
-        '',
+        'на виріб',
+        'комплектів',
+        'коефіцієнтом',
         ''];
     public $pdf = null;
 
@@ -65,7 +67,7 @@ class PlanTaskDetailSpecificationNormService
 
     }
 
-    public function detailSpecificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null)
+    public function detailSpecificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null, int $kitQuantity = 1)
     {
         $this->sender_department_id = $sender_department_id;
 
@@ -91,12 +93,12 @@ class PlanTaskDetailSpecificationNormService
 
         if($type_report_in === 'Pdf'){
 
-            $this->getPdf($records, $sectionId);
+            $this->getPdf($records, $sectionId, $kitQuantity);
 
         }
     }
 
-    private function getPdf($materials, ?int $sectionId)
+    private function getPdf($materials, ?int $sectionId, int $kitQuantity)
     {
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
 
@@ -106,11 +108,9 @@ class PlanTaskDetailSpecificationNormService
         foreach ($materials as $material=>$group) {
 
             $this->pdf->MultiCell($this->width[0], $this->height, $material, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            $this->pdf->MultiCell($this->width[1], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            $this->pdf->MultiCell($this->width[2], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            $this->pdf->MultiCell($this->width[3], $this->height,'', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            $this->pdf->MultiCell($this->width[4], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            $this->pdf->MultiCell($this->width[5], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+            foreach (array_slice($this->width, 1) as $width) {
+                $this->pdf->MultiCell($width, $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+            }
             $this->pdf->Ln();
 
             $this->setNewList();
@@ -123,11 +123,10 @@ class PlanTaskDetailSpecificationNormService
 
                 $this->pdf->MultiCell($this->width[2], $this->height, $item['unit'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
 
-                $this->pdf->MultiCell($this->width[3], $this->height, $item['sort'] == 0 ? $item['print_number'] . $item['multiplier_str'] . ' = ' :  $item['print_number']/*$item['sort'] == 0 ? $item['quantity_norm'] . $multiplier_str . ' = ' : $item['quantity_norm']*/, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                $this->pdf->MultiCell($this->width[4], $this->height,  $item['sort'] == 0 ? round($item['print_value'] * $item['multiplier'],3) : $item['print_value'] /*$item['sort'] == 0 ? round($item['quantity_norm'],3) * $multiplier : round($item['quantity_norm'],3) */ , 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                $this->pdf->MultiCell($this->width[5], $this->height, $this->sender_department_number, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+                [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
+                foreach ([$item['print_number'], $kitCalculation, $totalWithCoefficient, $this->sender_department_number] as $column => $value) {
+                    $this->pdf->MultiCell($this->width[$column + 3], $this->height, $value, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
+                }
 
                 $this->pdf->Ln();
                 $this->setNewList();

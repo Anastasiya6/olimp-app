@@ -5,37 +5,10 @@ use App\Models\Department;
 use App\Models\OrderName;
 use App\Models\PlanTask;
 use App\Services\HelpService\NoMaterialService;
-use App\Services\HelpService\PDFService;
+use TCPDF;
 
 class ReportPlanTaskService
 {
-
-    public $height = 10;
-
-    public $max_height = 10;
-
-    public $width = array(10,60,100,30,30,25,25);
-
-    public $header1 = [ 'Є',
-                        'Номер',
-                        'Найменування',
-                        "К-ть",
-                        'Замовлення',
-                        'Цех',
-                        'Цех'
-                    ];
-    public $header2 = [ 'матер.',
-                        'деталі',
-                        'деталі',
-                        "",
-                        '',
-                        'відправник',
-                        'отримувач'
-                        ];
-    public $page = 2;
-
-    public $pdf = null;
-
     public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null)
     {
         $heading = PlanTaskReportHeading::make(
@@ -44,7 +17,6 @@ class ReportPlanTaskService
             $receiver_department == 0 ? null : Department::findOrFail($receiver_department)->number,
             $sectionId,
         );
-        $this->pdf = PDFService::getPdf($this->header1,$this->header2,$this->width,'План', $heading);
 
         $plan_tasks = PlanTask
             ::where('order_name_id', $order_name_id)
@@ -59,35 +31,46 @@ class ReportPlanTaskService
             ->get();
 
         foreach ($plan_tasks as $item) {
-
-            if($item->designationMaterial->isEmpty()){
-                $item->material = 0;
-            }
-            $item->material = NoMaterialService::noMaterial($item->designation_id,$item->designationMaterial->isNotEmpty());
-
-            $this->pdf->Cell($this->width[0], $this->height, $item->material == 0 ? '-': '+');
-            $this->pdf->Cell($this->width[1], $this->height, $item->designation->designation);
-            $this->pdf->Cell($this->width[2], $this->height, $item->designation->name);
-            $this->pdf->Cell($this->width[3], $this->height, $item->quantity);
-            $this->pdf->Cell($this->width[4], $this->height, $item->orderName->name);
-            $this->pdf->Cell($this->width[5], $this->height, $item->senderDepartment->number);
-            $this->pdf->Cell($this->width[6], $this->height, $item->receiverDepartment->number);
-            $this->pdf->Ln();
-
+            $item->material = NoMaterialService::noMaterial($item->designation_id, $item->designationMaterial->isNotEmpty());
         }
 
-        $pdf_path = storage_path('app/public/pi0.pdf');
-        $this->pdf->Output($pdf_path, 'I');
-        //
+        $pdf = $this->makePdf($plan_tasks, $heading);
+        $pdf->Output('pi0.pdf', 'I');
     }
 
-
-    public function newList()
+    private function makePdf($planTasks, string $heading): TCPDF
     {
-        if ($this->pdf->getY() >= 185) {
-            $this->pdf->Cell(0, 5, 'ЛИСТ ' . $this->page, 0, 1, 'C'); // 'C' - выравнивание по центру, '0' - без рамки, '1' - переход на новую строку
-            $this->pdf = PDFService::getHeaderPdf($this->pdf, $this->header1, $this->header2, $this->width);
-            $this->page++;
-        }
+        $pdf = new class($heading) extends TCPDF {
+            public function __construct(private string $heading)
+            {
+                parent::__construct('L', 'mm', 'A4', true, 'UTF-8');
+            }
+
+            public function Header()
+            {
+                $heading = htmlspecialchars($this->heading, ENT_QUOTES, 'UTF-8');
+                $page = $this->getPage();
+                $this->writeHTML(<<<HTML
+                    <table width="100%" cellpadding="3" style="color: #000000;">
+                        <tr>
+                            <td width="78%"><span style="font-size: 16pt;"><b>План</b></span><br>{$heading}</td>
+                            <td width="22%" align="right"><b>ЛИСТ {$page}</b></td>
+                        </tr>
+                    </table>
+                    HTML, false, false, true, false, '');
+            }
+        };
+
+        $pdf->SetTitle('План');
+        $pdf->SetMargins(12, 27, 12);
+        $pdf->SetHeaderMargin(8);
+        $pdf->SetAutoPageBreak(true, 12);
+        $pdf->setPrintFooter(false);
+        $pdf->setHeaderFont(['dejavusans', '', 10]);
+        $pdf->SetFont('dejavusans', '', 10);
+        $pdf->AddPage();
+        $pdf->writeHTML(view('pdf.plan-task', compact('planTasks'))->render());
+
+        return $pdf;
     }
 }

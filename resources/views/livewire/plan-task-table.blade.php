@@ -63,7 +63,25 @@
                         <h3 id="plan-reports-title" class="text-xl font-bold text-[#174a47]">Звіти плану</h3>
                         <button type="button" x-on:click="$dispatch('close')" aria-label="Закрити звіти" class="rounded-md p-2 text-[#245b53] hover:bg-white">✕</button>
                     </div>
-                    <div class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
+                    <dl class="grid grid-cols-1 gap-x-4 gap-y-2 border-b border-[#d4e5e0] px-5 py-3 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="text-slate-600">Замовлення</dt>
+                            <dd class="font-semibold">{{ $order_names->firstWhere('id', $selectedOrder)?->name ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-600">Ділянка відправника</dt>
+                            <dd class="font-semibold">{{ $senderSections->firstWhere('id', $senderSectionId)?->number ?? 'Усі ділянки' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-600">Цех-відправник</dt>
+                            <dd class="font-semibold">{{ $departments->firstWhere('id', $sender_department_id)?->number ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-600">Цех-одержувач</dt>
+                            <dd class="font-semibold">{{ $receiver_department_id ? ($departments->firstWhere('id', $receiver_department_id)?->number ?? '—') : 'Усі цехи' }}</dd>
+                        </div>
+                    </dl>
+                    <form method="get" target="_blank" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
                         @php
                             $reportFilters = [
                                 'order_name_id' => $selectedOrder,
@@ -78,19 +96,30 @@
                                 'with_material_purchased' => $with_material_purchased,
                             ];
                         @endphp
+                        @if($senderSectionId !== '')
+                            <input type="hidden" name="section_id" value="{{ $senderSectionId }}">
+                        @endif
+                        <div wire:ignore class="sm:col-span-2">
+                            <label for="plan-report-kit-quantity" class="block font-semibold">Кількість комплектів</label>
+                            <input id="plan-report-kit-quantity" name="kit_quantity" type="number" min="1" step="1" value="1" required
+                                class="mt-1 w-28 rounded-md border-[#a8c8c5]">
+                        </div>
                         <a class="catalog-button catalog-button-secondary" href="{{ route('plan-tasks.all', $reportFilters) }}" target="_blank">
                             План у PDF
                         </a>
-                        <a class="catalog-button catalog-button-secondary" href="{{ route('plan-task.specification.norm', $normFilters + ['type_report_in' => 'Pdf']) }}" target="_blank">
+                        <button type="submit" class="catalog-button catalog-button-secondary"
+                            formaction="{{ route('plan-task.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Pdf']) }}">
                             Специфіковані норми у PDF
-                        </a>
-                        <a class="catalog-button catalog-button-secondary" href="{{ route('plan-task.detail.specification.norm', $normFilters + ['type_report_in' => 'Pdf']) }}" target="_blank">
+                        </button>
+                        <button type="submit" class="catalog-button catalog-button-secondary"
+                            formaction="{{ route('plan-task.detail.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Pdf']) }}">
                             Подетально-специфіковані норми у PDF
-                        </a>
-                        <a class="catalog-button catalog-button-secondary" href="{{ route('plan-task.specification.norm', $normFilters + ['type_report_in' => 'Excel']) }}" target="_blank">
+                        </button>
+                        <button type="submit" class="catalog-button catalog-button-secondary"
+                            formaction="{{ route('plan-task.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Excel']) }}">
                             Специфіковані норми в Excel
-                        </a>
-                    </div>
+                        </button>
+                    </form>
                     <div class="flex justify-end border-t border-[#d4e5e0] px-5 py-4"><x-catalog.button x-on:click="$dispatch('close')">Закрити</x-catalog.button></div>
                 </div>
             </x-modal>

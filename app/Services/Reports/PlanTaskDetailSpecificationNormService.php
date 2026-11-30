@@ -1,40 +1,13 @@
 <?php
 
 namespace App\Services\Reports;
-use App\Models\Department;
 use App\Repositories\Interfaces\DepartmentRepositoryInterface;
 use App\Repositories\Interfaces\OrderNameRepositoryInterface;
 use App\Repositories\Interfaces\PlanTaskRepositoryInterface;
 use App\Services\HelpService\MaterialService;
-use App\Services\HelpService\PDFService;
 
 class PlanTaskDetailSpecificationNormService
 {
-    public $width = array(76,50,16,45,43,36,11);
-
-    public $height = 10;
-
-    public $max_height = 10;
-
-    // Заголовок таблицы
-    public $header1 = ['Матеріал',
-        'Номер деталі',
-        'Од.',
-        'Норма витрат',
-        'Норма × кількість',
-        'Разом з',
-        'Цех'];
-    public $header2 = ['',
-        '',
-        'вимір.',
-        'на виріб',
-        'комплектів',
-        'коефіцієнтом',
-        ''];
-    public $pdf = null;
-
-    public $page = 1;
-
     public $order_name_id;
 
     public $first_department = 1;
@@ -103,45 +76,24 @@ class PlanTaskDetailSpecificationNormService
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
 
         $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId);
-        $this->pdf = PDFService::getPdf($this->header1,$this->header2,$this->width,'ПОДЕТАЛЬНО-СПЕЦИФІКОВАНІ НОРМИ ВИТРАТ МАТЕРІАЛІВ НА ВИРІБ',$heading);
+        $groups = $materials->map(fn ($group) => $group->map(function ($item) use ($kitQuantity) {
+            [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
 
-        foreach ($materials as $material=>$group) {
+            return [
+                'detail' => $item['detail'],
+                'unit' => $item['unit'],
+                'norm' => $item['print_number'],
+                'kitCalculation' => $kitCalculation,
+                'totalWithCoefficient' => $totalWithCoefficient,
+            ];
+        }));
 
-            $this->pdf->MultiCell($this->width[0], $this->height, $material, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            foreach (array_slice($this->width, 1) as $width) {
-                $this->pdf->MultiCell($width, $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            }
-            $this->pdf->Ln();
-
-            $this->setNewList();
-
-            foreach($group as $item) {
-
-                $this->pdf->MultiCell($this->width[0], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                $this->pdf->MultiCell($this->width[1], $this->height, $item['detail'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                $this->pdf->MultiCell($this->width[2], $this->height, $item['unit'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
-                foreach ([$item['print_number'], $kitCalculation, $totalWithCoefficient, $this->sender_department_number] as $column => $value) {
-                    $this->pdf->MultiCell($this->width[$column + 3], $this->height, $value, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-                }
-
-                $this->pdf->Ln();
-                $this->setNewList();
-            }
-        }
-        // Выводим PDF в браузер
-        $this->pdf->Output('specification_norm_'.$order_number->name.'.pdf', 'I');
-    }
-
-    private function setNewList()
-    {
-        if($this->pdf->getY() >= 180) {
-            $this->pdf->Cell(0, 10, 'ЛИСТ '.$this->page,0,1,'C'); // 'C' - выравнивание по центру, '0' - без рамки, '1' - переход на новую строку
-            $this->pdf = PDFService::getHeaderPdf($this->pdf, $this->header1, $this->header2, $this->width);
-            $this->page++;
-        }
+        $pdf = new PlanTaskPdf('Подетально-специфіковані норми витрат матеріалів на виріб', $heading, titleFontSize: 14);
+        $pdf->AddPage();
+        $pdf->writeHTML(view('pdf.plan-task-detail-specification-norm', [
+            'groups' => $groups,
+            'department' => $this->sender_department_number,
+        ])->render());
+        $pdf->Output('specification_norm_' . $order_number->name . '.pdf', 'I');
     }
 }

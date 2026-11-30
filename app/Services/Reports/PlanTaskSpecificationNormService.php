@@ -1,23 +1,15 @@
 <?php
 
 namespace App\Services\Reports;
-use App\Models\Department;
 use App\Repositories\Interfaces\DepartmentRepositoryInterface;
 use App\Repositories\Interfaces\OrderNameRepositoryInterface;
 use App\Repositories\Interfaces\PlanTaskRepositoryInterface;
 use App\Services\HelpService\MaterialService;
-use App\Services\HelpService\PDFService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class PlanTaskSpecificationNormService
 {
-    public $width = array(26,100,16,45,43,36,11);
-
-    public $height = 10;
-
-    public $max_height = 10;
-
     private array $headerExcel = ['Код 1С',
         'Найменування матеріалів',
         'Од.вимірювання',
@@ -27,25 +19,6 @@ class PlanTaskSpecificationNormService
         'Цех'];
 
     private array $widthExcel = array(15,60,18,26,32,26,8);
-
-    // Заголовок таблицы
-    public $header1 = ['Код 1С',
-        'Найменування матеріалів',
-        'Од.',
-        'Норма витрат',
-        'Норма × кількість',
-        'Разом з',
-        'Цех'];
-    public $header2 = ['',
-        '',
-        'вимір.',
-        'на виріб',
-        'комплектів',
-        'коефіцієнтом',
-        ''];
-    public $pdf = null;
-
-    public $page = 1;
 
     public $order_name_id;
 
@@ -120,27 +93,26 @@ class PlanTaskSpecificationNormService
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
 
         $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId);
-        $this->pdf = PDFService::getPdf($this->header1,$this->header2,$this->width,'СПЕЦИФІКОВАНІ НОРМИ ВИТРАТ МАТЕРІАЛІВ НА ВИРІБ',$heading);
-
-        foreach ($materials as $item) {
-
-            $this->setNewList();
-
-            $this->pdf->MultiCell($this->width[0], $this->height, $item['code_1c'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[1], $this->height, $item['type']=='detail'?$item['material'].' '.$item['detail']:$item['material'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[2], $this->height,$item['unit'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
+        $rows = $materials->map(function ($item) use ($kitQuantity) {
             [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
-            foreach ([$item['print_number'], $kitCalculation, $totalWithCoefficient, $this->sender_department_number] as $column => $value) {
-                $this->pdf->MultiCell($this->width[$column + 3], $this->height, $value, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-            }
 
-            $this->pdf->Ln();
-        }
-        // Выводим PDF в браузер
-        $this->pdf->Output('specification_norm_'.$order_number->name.'.pdf', 'I');
+            return [
+                'code' => $item['code_1c'],
+                'material' => $item['type'] === 'detail' ? $item['material'] . ' ' . $item['detail'] : $item['material'],
+                'unit' => $item['unit'],
+                'norm' => $item['print_number'],
+                'kitCalculation' => $kitCalculation,
+                'totalWithCoefficient' => $totalWithCoefficient,
+            ];
+        });
+
+        $pdf = new PlanTaskPdf('Специфіковані норми витрат матеріалів на виріб', $heading, titleFontSize: 14);
+        $pdf->AddPage();
+        $pdf->writeHTML(view('pdf.plan-task-specification-norm', [
+            'rows' => $rows,
+            'department' => $this->sender_department_number,
+        ])->render());
+        $pdf->Output('specification_norm_' . $order_number->name . '.pdf', 'I');
     }
 
     private function getExcel($materials, ?int $sectionId, int $kitQuantity)
@@ -188,12 +160,4 @@ class PlanTaskSpecificationNormService
         return $fileName;
     }
 
-    private function setNewList()
-    {
-        if($this->pdf->getY() >= 180) {
-            $this->pdf->Cell(0, 10, 'ЛИСТ '.$this->page,0,1,'C'); // 'C' - выравнивание по центру, '0' - без рамки, '1' - переход на новую строку
-            $this->pdf = PDFService::getHeaderPdf($this->pdf, $this->header1, $this->header2, $this->width);
-            $this->page++;
-        }
-    }
 }

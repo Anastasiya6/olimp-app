@@ -5,7 +5,6 @@ use App\Models\Department;
 use App\Models\OrderName;
 use App\Models\PlanTask;
 use App\Services\HelpService\NoMaterialService;
-use TCPDF;
 
 class ReportPlanTaskService
 {
@@ -38,36 +37,9 @@ class ReportPlanTaskService
         $pdf->Output('pi0.pdf', 'I');
     }
 
-    private function makePdf($planTasks, string $heading): TCPDF
+    private function makePdf($planTasks, string $heading): PlanTaskPdf
     {
-        $pdf = new class($heading) extends TCPDF {
-            public function __construct(private string $heading)
-            {
-                parent::__construct('L', 'mm', 'A4', true, 'UTF-8');
-            }
-
-            public function Header()
-            {
-                $heading = htmlspecialchars($this->heading, ENT_QUOTES, 'UTF-8');
-                $page = $this->getPage();
-                $this->writeHTML(<<<HTML
-                    <table width="100%" cellpadding="3" style="color: #000000;">
-                        <tr>
-                            <td width="78%"><span style="font-size: 16pt;"><b>План</b></span><br>{$heading}</td>
-                            <td width="22%" align="right"><b>ЛИСТ {$page}</b></td>
-                        </tr>
-                    </table>
-                    HTML, false, false, true, false, '');
-            }
-        };
-
-        $pdf->SetTitle('План');
-        $pdf->SetMargins(12, 27, 12);
-        $pdf->SetHeaderMargin(8);
-        $pdf->SetAutoPageBreak(true, 12);
-        $pdf->setPrintFooter(false);
-        $pdf->setHeaderFont(['dejavusans', '', 10]);
-        $pdf->SetFont('dejavusans', '', 10);
+        $pdf = new PlanTaskPdf('План', $heading);
         $pdf->AddPage();
         $pdf->writeHTML(view('pdf.plan-task', compact('planTasks'))->render());
 

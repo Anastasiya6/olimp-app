@@ -139,6 +139,8 @@
                     <th scope="col">
                         Заміна матеріал.
                     </th>
+                    <th scope="col" class="document-author-column">Створив</th>
+                    <th scope="col" class="document-author-column">Остання<br>зміна</th>
                     <th scope="col">Дії</th>
                 </tr>
                 </thead>
@@ -176,8 +178,10 @@
                         <td class="text-center">
                             <input type="checkbox" disabled @if($item->with_material_purchased) checked @endif class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
                         </td>
-                        <td class="whitespace-nowrap text-right">
-                            <div class="flex items-center justify-end gap-2">
+                        <td class="document-author-column">{{ $item->creator?->name ?? '—' }}</td>
+                        <td class="document-author-column">{{ $item->updater?->name ?? '—' }}</td>
+                        <td class="delivery-note-actions whitespace-nowrap text-right">
+                            <div class="flex items-center justify-end gap-1">
                                 <x-catalog.button wire:click="editDeliveryNote({{ $item->id }})" wire:loading.attr="disabled" wire:target="editDeliveryNote" aria-haspopup="dialog">Редагувати</x-catalog.button>
                                 <x-catalog.button variant="danger"
                                     wire:key="{{ $item->id }}"

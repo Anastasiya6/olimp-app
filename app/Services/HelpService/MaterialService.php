@@ -267,6 +267,7 @@ class MaterialService
                                 $materials[] = array(
                                     'type' => $type,
                                     'detail' => $specification->designationEntry->designation,
+                                    'detail_name' => $specification->designationEntry->name,
                                     'material' => $specification->designationEntry->name,
                                     'material_id' => '',
                                     'norm' => $specification->quantity,

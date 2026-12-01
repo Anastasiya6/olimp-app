@@ -40,6 +40,7 @@ class ReportPlanTaskService
     private function makePdf($planTasks, string $heading): PlanTaskPdf
     {
         $pdf = new PlanTaskPdf('План', $heading);
+        $pdf->SetTopMargin(23);
         $pdf->AddPage();
         $pdf->writeHTML(view('pdf.plan-task', compact('planTasks'))->render());
 

@@ -107,6 +107,7 @@ class PlanTaskSpecificationNormService
         });
 
         $pdf = new PlanTaskPdf('Специфіковані норми витрат матеріалів на виріб', $heading, titleFontSize: 14);
+        $pdf->SetTopMargin(23);
         $pdf->AddPage();
         $pdf->writeHTML(view('pdf.plan-task-specification-norm', [
             'rows' => $rows,

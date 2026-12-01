@@ -109,9 +109,7 @@ class WriteOffService
         /*Report by delivery notes*/
         if($this->type_report == 0) {
 
-            $this->pdf = PDFService::getPdf($this->header1,$this->header2,$this->width,'ЗДАТОЧНІ З '.$start_date_str.' ПО '.$end_date_str,' ЗАМОВЛЕННЯ №'.$this->order->name);
-
-            $this->getDeliveryNotePdf($records);
+            $this->getDeliveryNotePdf($records, $start_date_str, $end_date_str);
 
         /*Report together by materials*/
         }elseif($this->type_report == 1){
@@ -151,63 +149,13 @@ class WriteOffService
         $this->pdf->Output('write_off_details_'.$this->order->name.'.pdf', 'I');
     }
 
-    private function getDeliveryNotePdf($records)
+    private function getDeliveryNotePdf($records, string $startDate, string $endDate): void
     {
-        foreach ($records as $item_record) {
-
-            $this->setNewList($this->header1,$this->header2,$this->width);
-
-            $this->pdf->MultiCell($this->width[0], $this->height, $item_record->document_number, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[1], $this->height, \Carbon\Carbon::parse($item_record->document_date)->format('d.m.Y'), 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[2], $this->height, $item_record->designation->designation, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[3], $this->height, $item_record->designation->name, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[4], $this->height, $item_record->quantity, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[5], $this->height, $item_record->orderName->name, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $this->pdf->MultiCell($this->width[6], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-            $first = 0;
-           // dd($item_record);
-            if($item_record->materials) {
-
-                $materials = $item_record->materials->sortBy('material')->sortBy('sort');
-
-                foreach ($materials as $item) {
-                    $column = 6;
-                    $first++;
-
-                    $this->setNewList($this->header1,$this->header2,$this->width);
-
-                    if ($first > 1) {
-
-                        $this->pdf->Ln();
-
-                        for($i=0;$i<=$column;$i++) {
-                           $this->pdf->MultiCell($this->width[$i], $this->height, '', 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-                        }
-                    }
-
-                    $this->pdf->MultiCell($this->width[++$column], $this->height, $item['material'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                    $this->pdf->MultiCell($this->width[++$column], $this->height, $item['unit'], 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                    $this->pdf->MultiCell($this->width[++$column], $this->height, $item['sort'] == 0 ? $item['print_number'] . $item['multiplier_str'] . ' = ' :  $item['print_number'] /*$norm->sort == 0 ? $norm->norm .' * '.$norm->quantity.' * '. $item->quantity.' * '. $norm->pred_quantity_node. $multiplier_str . ' = ' : $norm->norm .' * '. $item->quantity . ' = '*/, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                    $this->pdf->MultiCell($this->width[++$column], $this->height, $item['sort'] == 0 ? round($item['print_value'] * $item['multiplier'],3) : $item['print_value']/*$norm->sort == 0 ? round($norm->norm * $norm->quantity * $item->quantity * $norm->pred_quantity_node * $multiplier,3) : round($norm->norm * $item->quantity,3)*/, 0, 'L', 0, 0, '', '', true, 0, false, true, $this->max_height, 'T');
-
-                }
-            }
-
-            $this->pdf->Ln();
-        }
-
-        // Выводим PDF в браузер
-        $this->pdf->Output('write_off_delivery_note_'.$this->order->name.'.pdf', 'I');
+        $pdf = new PlanTaskPdf("Здаточні з {$startDate} по {$endDate}", 'Замовлення №' . $this->order->name, titleFontSize: 14);
+        $pdf->SetTopMargin(23);
+        $pdf->AddPage();
+        $pdf->writeHTML(view('pdf.write-off-delivery-notes', compact('records'))->render());
+        $pdf->Output('write_off_delivery_note_' . $this->order->name . '.pdf', 'I');
     }
 
     private function setNewList($header1, $header2,$width,$height=180)
@@ -225,7 +173,7 @@ class WriteOffService
         $records = DeliveryNote
             ::whereIn('id',$this->ids)
             ->orderBy('document_number')
-            ->with('designationMaterial.material','designationMaterial.designation','orderName')
+            ->with('designation', 'designationMaterial.material', 'designationMaterial.designation', 'orderName')
             ->get();
 
         return $this->getMaterials($records);

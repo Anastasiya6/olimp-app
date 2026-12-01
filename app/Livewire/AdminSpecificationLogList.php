@@ -30,7 +30,7 @@ class AdminSpecificationLogList extends Component
         $search = trim($this->detailName);
 
         return view('livewire.admin-specification-log-list', [
-            'items' => SpecificationLog::when($search !== '', fn ($query) =>
+            'items' => SpecificationLog::with('user:id,name')->when($search !== '', fn ($query) =>
                 $query->where('detail', 'like', '%'.$search.'%')
             )->orderByDesc('updated_at')->orderByDesc('id')->paginate(25),
         ]);

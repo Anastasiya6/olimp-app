@@ -25,6 +25,8 @@
                 <th scope="col">Маршрут</th>
                 <th scope="col">Код 1С</th>
                 <th scope="col">Креслення</th>
+                <th scope="col" class="document-author-column">Створив</th>
+                <th scope="col" class="document-author-column">Остання<br>зміна</th>
                 <th scope="col">Дії</th>
             </tr>
         </x-slot:head>
@@ -41,13 +43,15 @@
                         —
                     @endif
                 </td>
+                <td class="document-author-column">{{ $item->creator?->name ?? '—' }}</td>
+                <td class="document-author-column">{{ $item->updater?->name ?? '—' }}</td>
                 <td>
                     <x-catalog.button wire:click="editDesignation({{ $item->id }})" wire:loading.attr="disabled" wire:target="editDesignation" aria-haspopup="dialog">Редагувати</x-catalog.button>
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="6" class="py-10 text-center text-base font-normal text-slate-700">
+                <td colspan="8" class="py-10 text-center text-base font-normal text-slate-700">
                     {{ trim($searchTerm ?? '') !== '' || trim($searchTermChto ?? '') !== '' ? 'За вашим запитом виробів не знайдено.' : 'Виробів поки немає.' }}
                 </td>
             </tr>

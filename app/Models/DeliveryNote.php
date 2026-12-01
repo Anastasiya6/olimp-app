@@ -27,6 +27,33 @@ class DeliveryNote extends Model
 
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $note) {
+            if (auth()->check()) {
+                $note->created_by = auth()->id();
+                $note->updated_by = auth()->id();
+            }
+        });
+
+        static::updating(function (self $note) {
+            $note->created_by = $note->getOriginal('created_by');
+            if (auth()->check()) {
+                $note->updated_by = auth()->id();
+            }
+        });
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public function scopeWithFilters(Builder $query, $startDate, $endDate, $selectedOrder, $selectedDepartmentSender, $selectedDepartmentReceiver)
     {
         return $query

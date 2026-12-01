@@ -4,10 +4,38 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Designation extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $designation) {
+            if (auth()->check()) {
+                $designation->created_by = auth()->id();
+                $designation->updated_by = auth()->id();
+            }
+        });
+
+        static::updating(function (self $designation) {
+            $designation->created_by = $designation->getOriginal('created_by');
+            if (auth()->check()) {
+                $designation->updated_by = auth()->id();
+            }
+        });
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     protected $fillable = [
         'designation',

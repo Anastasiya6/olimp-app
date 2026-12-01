@@ -57,34 +57,17 @@ class DesignationSearch extends Component
 
         $searchTermChto = '%' . trim($this->searchTermChto) . '%';
 
-        if( $searchTerm!='%%' && $searchTermChto!='%%') {
-            return Designation
-                    ::where('name', 'like', $searchTerm)
-                    ->where('designation', 'like', $searchTermChto)
-                    ->where('type', 0)
-                    ->orderByRaw("CAST(designation AS SIGNED)")
-                    ->paginate(50);
+        $query = Designation::where('type', 0)->with('creator:id,name', 'updater:id,name');
 
-        }elseif($searchTerm!='%%'){ //by name not empty
-            return Designation
-                    ::where('name', 'like', $searchTerm)
-                    ->where('type', 0)
-                    ->orderByRaw("CAST(designation AS SIGNED)")
-                    ->paginate(50);
-
-        }elseif($searchTermChto!='%%'){ //by designation not empty
-
-            return Designation
-                    ::where('designation', 'like', $searchTermChto)
-                    ->where('type', 0)
-                    ->orderByRaw("CAST(designation AS SIGNED)")
-                ->paginate(50);
-
-        }else {
-            return Designation::where('type',0)
-                ->orderBy('updated_at','desc')
-                ->paginate(25);
+        if ($searchTerm === '%%' && $searchTermChto === '%%') {
+            return $query->orderByDesc('updated_at')->paginate(25);
         }
+
+        return $query
+            ->when($searchTerm !== '%%', fn ($query) => $query->where('name', 'like', $searchTerm))
+            ->when($searchTermChto !== '%%', fn ($query) => $query->where('designation', 'like', $searchTermChto))
+            ->orderByRaw('CAST(designation AS SIGNED)')
+            ->paginate(50);
     }
 
     public function render()

@@ -24,7 +24,8 @@ class SpecificationLogList extends Component
         $this->designation_number = $designation_number;
 
         $this->selectedLog = SpecificationLog
-            ::where('designation_id',$id)
+            ::with('user:id,name')
+            ->where('designation_id',$id)
             ->orderBy('created_at', 'desc')
             ->get();
 

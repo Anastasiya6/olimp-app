@@ -123,7 +123,8 @@ class DesignationController extends Controller
                 ->update([
                     'designation' => $designation['designation'],
                     'name' => $designation['name'],
-                    'route' => $designation['route']
+                    'route' => $designation['route'],
+                    'updated_by' => $request->user()->id,
                 ]);
         }
         return redirect()->route('specifications.index')->with('status', 'Дані успішно збережено');

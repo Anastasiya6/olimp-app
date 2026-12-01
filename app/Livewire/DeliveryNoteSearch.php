@@ -101,7 +101,7 @@ class DeliveryNoteSearch extends Component
         if ($searchTerm == '%%') {
 
             return DeliveryNote
-                ::with('orderName','senderDepartment','receiverDepartment','designation')
+                ::with('orderName','senderDepartment','receiverDepartment','designation','creator:id,name','updater:id,name')
                 ->orderBy('updated_at','desc')
                 ->paginate(25);
 
@@ -112,7 +112,7 @@ class DeliveryNoteSearch extends Component
                     $query->where('designation', 'like', $searchTerm)
                         ->orderByRaw("CAST(designation AS SIGNED)");
                 })
-                ->with('orderName','senderDepartment','receiverDepartment','designation')
+                ->with('orderName','senderDepartment','receiverDepartment','designation','creator:id,name','updater:id,name')
                 ->orderBy('updated_at','desc')
                 ->paginate(25);
         }

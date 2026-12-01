@@ -31,6 +31,8 @@
                 <th scope="col">ГОСТ</th>
                 <th scope="col">Од. виміру</th>
                 <th scope="col">Код 1С</th>
+                <th scope="col" class="document-author-column">Створив</th>
+                <th scope="col" class="document-author-column">Остання<br>зміна</th>
                 <th scope="col">Дії</th>
             </tr>
         </x-slot:head>
@@ -41,13 +43,15 @@
                 <td><div class="max-w-xs break-words">{{ $item->gost ?? '—' }}</div></td>
                 <td class="whitespace-nowrap">{{ $item->unit->unit ?? '—' }}</td>
                 <td class="whitespace-nowrap tabular-nums">{{ $item->code_1c ?? '—' }}</td>
+                <td class="document-author-column">{{ $item->creator?->name ?? '—' }}</td>
+                <td class="document-author-column">{{ $item->updater?->name ?? '—' }}</td>
                 <td>
                     <x-catalog.button wire:click="editPi0({{ $item->id }})" wire:loading.attr="disabled" wire:target="editPi0" aria-haspopup="dialog">Редагувати</x-catalog.button>
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="6" class="py-10 text-center text-base font-normal text-slate-700">
+                <td colspan="8" class="py-10 text-center text-base font-normal text-slate-700">
                     {{ trim($searchTerm ?? '') !== '' || trim($searchTermChto ?? '') !== '' ? 'За вашим запитом записів ПИ0 не знайдено.' : 'Записів ПИ0 поки немає.' }}
                 </td>
             </tr>

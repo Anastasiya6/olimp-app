@@ -87,7 +87,7 @@ class Pi0Search extends Component
                 $sortAsc = 'asc';
             }
 
-            $items = Designation::with('unit')
+            $items = Designation::with('unit', 'creator:id,name', 'updater:id,name')
                 ->where(function ($query) use ($searchTerm, $searchTermChto) {
                     $query->where(function ($query) use ($searchTerm) {
                         $query->where('name', 'like', $searchTerm)
@@ -106,7 +106,7 @@ class Pi0Search extends Component
             }
             $items = Designation::where('type',1)
                 ->orderBy($orderBy,$this->sortAsc ? 'asc' : 'desc')
-                ->with('unit')
+                ->with('unit', 'creator:id,name', 'updater:id,name')
                 ->paginate(25);
         }
 

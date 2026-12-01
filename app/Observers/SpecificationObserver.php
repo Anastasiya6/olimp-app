@@ -22,6 +22,8 @@ class SpecificationObserver
      */
     public function updated(Specification $specification): void
     {
+        $message = '';
+
         if($specification->isDirty('quantity')){
 
             $message = "Оновлена кількість. Було ".$specification->getOriginal('quantity')." Стало ".$specification->quantity;
@@ -65,6 +67,7 @@ class SpecificationObserver
     {
 
         SpecificationLog::create([
+            'user_id' => auth()->id(),
             'designation_id' => $specification->designation_id,
             'designation_entry_id' => $specification->designation_entry_id,
             'designation_number' => $specification->designations->designation,

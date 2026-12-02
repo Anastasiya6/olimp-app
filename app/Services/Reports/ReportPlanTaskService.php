@@ -8,7 +8,7 @@ use App\Services\HelpService\NoMaterialService;
 
 class ReportPlanTaskService
 {
-    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null)
+    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null, int $kitQuantity = 1)
     {
         $heading = PlanTaskReportHeading::make(
             OrderName::findOrFail($order_name_id)->name,
@@ -33,16 +33,16 @@ class ReportPlanTaskService
             $item->material = NoMaterialService::noMaterial($item->designation_id, $item->designationMaterial->isNotEmpty());
         }
 
-        $pdf = $this->makePdf($plan_tasks, $heading);
+        $pdf = $this->makePdf($plan_tasks, $heading, $kitQuantity);
         $pdf->Output('pi0.pdf', 'I');
     }
 
-    private function makePdf($planTasks, string $heading): PlanTaskPdf
+    private function makePdf($planTasks, string $heading, int $kitQuantity): PlanTaskPdf
     {
         $pdf = new PlanTaskPdf('План', $heading);
         $pdf->SetTopMargin(23);
         $pdf->AddPage();
-        $pdf->writeHTML(view('pdf.plan-task', compact('planTasks'))->render());
+        $pdf->writeHTML(view('pdf.plan-task', compact('planTasks', 'kitQuantity'))->render());
 
         return $pdf;
     }

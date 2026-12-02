@@ -130,7 +130,13 @@ class PlanTaskController extends Controller
 
     public function planTaskPdf($order_name_id,$sender_department,$receiver_department,ReportPlanTaskService $service, PlanTaskReportRequest $request)
     {
-        $service->plan_task($order_name_id, $sender_department, $receiver_department, $request->sectionId());
+        $service->plan_task(
+            $order_name_id,
+            $sender_department,
+            $receiver_department,
+            $request->sectionId(),
+            (int) $request->validated('kit_quantity', 1),
+        );
     }
 
     public function exportExcel($order_name_id,$sender_department_id, PlanTaskSpecificationNormService $service, PlanTaskReportRequest $request)

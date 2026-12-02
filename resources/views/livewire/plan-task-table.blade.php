@@ -87,9 +87,6 @@
                                 'sender_department' => $sender_department_id,
                                 'receiver_department' => $receiver_department_id,
                             ];
-                            if ($senderSectionId !== '') {
-                                $reportFilters['section_id'] = $senderSectionId;
-                            }
                             $normFilters = $reportFilters + [
                                 'with_purchased' => $with_purchased,
                                 'with_material_purchased' => $with_material_purchased,
@@ -98,19 +95,20 @@
                         @if($senderSectionId !== '')
                             <input type="hidden" name="section_id" value="{{ $senderSectionId }}">
                         @endif
-                        <a class="catalog-button catalog-button-secondary" href="{{ route('plan-tasks.all', $reportFilters) }}" target="_blank">
-                            План у PDF
-                        </a>
                         <button type="submit" class="catalog-button catalog-button-secondary"
-                            formaction="{{ route('plan-task.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Pdf']) }}">
+                            formaction="{{ route('plan-tasks.all', $reportFilters) }}">
+                            План у PDF
+                        </button>
+                        <button type="submit" class="catalog-button catalog-button-secondary"
+                            formaction="{{ route('plan-task.specification.norm', $normFilters + ['type_report_in' => 'Pdf']) }}">
                             Специфіковані норми у PDF
                         </button>
                         <button type="submit" class="catalog-button catalog-button-secondary"
-                            formaction="{{ route('plan-task.detail.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Pdf']) }}">
+                            formaction="{{ route('plan-task.detail.specification.norm', $normFilters + ['type_report_in' => 'Pdf']) }}">
                             Подетально-специфіковані норми у PDF
                         </button>
                         <button type="submit" class="catalog-button catalog-button-secondary"
-                            formaction="{{ route('plan-task.specification.norm', Arr::except($normFilters, ['section_id']) + ['type_report_in' => 'Excel']) }}">
+                            formaction="{{ route('plan-task.specification.norm', $normFilters + ['type_report_in' => 'Excel']) }}">
                             Специфіковані норми в Excel
                         </button>
                         <div wire:ignore class="justify-self-end text-right sm:col-span-2">

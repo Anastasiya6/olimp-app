@@ -7,7 +7,7 @@
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #000; padding: 6px; }
+        th, td { border: 1px solid #000; padding: 4px; overflow-wrap: break-word; }
         th { background: #f3f3f3; }
     </style>
 </head>
@@ -30,33 +30,7 @@
 
     </div>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Деталь</th>
-            <th>Матеріал</th>
-            <th>Артикул 1С</th>
-            <th>Матеріал 1С</th>
-            <th>Кількість</th>
-            <th>Факт кількість</th>
-            <th>од.</th>
-        </tr>
-        </thead>
-
-        <tbody>
-        @foreach($document->items as $item)
-            <tr>
-                <td>{{ $item->details }}</td>
-                <td>{{ $item->material->name ?? $item->designation->name ?? '—' }}</td>
-                <td>{{ $item->importMaterial->article ?? '—' }}</td>
-                <td>{{ $item->importMaterial->name ?? '—' }}</td>
-                <td>{{ $item->quantity ?? 0 }}</td>
-                <td>{{ $item->fact_quantity ?? 0 }}</td>
-                <td>{{ $item->importMaterial->unit->unit ?? '—' }}</td>
-            </tr>
-        @endforeach
-        </tbody>
-    </table>
+    @include('pdf.issuance-material-table', $dataByDocument[$document->id])
 @endforeach
 </body>
 </html>

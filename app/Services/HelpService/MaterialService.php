@@ -268,6 +268,8 @@ class MaterialService
                                     'type' => $type,
                                     'detail' => $specification->designationEntry->designation,
                                     'detail_name' => $specification->designationEntry->name,
+                                    'quantity_per_product' => $specification->quantity
+                                        * array_product(array_slice($array_pred_quantity_node, 1)),
                                     'material' => $specification->designationEntry->name,
                                     'material_id' => '',
                                     'norm' => $specification->quantity,
@@ -369,6 +371,7 @@ class MaterialService
                 $materials[] = array(
                     'type' => $array_material['type'],
                     'detail' => $designation,
+                    'quantity_per_product' => $quantityPerProduct,
                     //'designation_name' => $designation_name.$designation ?? '',
                     'material' => $array_material['material'],
                     'material_id' => $array_material['material_id'],

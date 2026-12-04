@@ -26,7 +26,10 @@
         <br>
 
         <strong>Деталь:</strong>
-        {{ ($document->designation->designation ?? '') . ' ' . ($document->designation->name ?? '') ?: '—' }}
+        {{ trim(($document->designation?->designation ?? '') . ' ' . ($document->designation?->name ?? '')) ?: '—' }}
+        @if($document->quantity !== null)
+            <strong>Кількість:</strong> {{ $document->quantity }}
+        @endif
 
     </div>
 

@@ -28,7 +28,10 @@
 </p>
 
 <p><strong>Деталь (на що брали):</strong>
-    {{ $document->designation->designation.' '.$document->designation->name ?? '—' }}
+    {{ trim(($document->designation?->designation ?? '') . ' ' . ($document->designation?->name ?? '')) ?: '—' }}
+    @if($document->quantity !== null)
+        <strong>Кількість:</strong> {{ $document->quantity }}
+    @endif
 </p>
 
 @include('pdf.issuance-material-table')

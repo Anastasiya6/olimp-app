@@ -4,11 +4,12 @@ namespace App\Services\Reports;
 use App\Models\Department;
 use App\Models\OrderName;
 use App\Models\PlanTask;
+use App\Services\HelpService\MaterialService;
 use App\Services\HelpService\NoMaterialService;
 
 class ReportPlanTaskService
 {
-    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null, int $kitQuantity = 1)
+    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null, int $kitQuantity = 1, bool $withComposition = false)
     {
         $heading = PlanTaskReportHeading::make(
             OrderName::findOrFail($order_name_id)->name,
@@ -24,7 +25,7 @@ class ReportPlanTaskService
                 return $query->where('receiver_department_id', $receiver_department);
             })
             ->when($sectionId !== null, fn ($query) => $query->where('section_id', $sectionId))
-            ->with('designationEntry')
+            ->with('designation', 'designationMaterial', 'orderName', 'senderDepartment', 'receiverDepartment')
             ->orderBy('order_designationEntry')
             ->orderBy('order_designationEntry_letters')
             ->get();
@@ -33,17 +34,17 @@ class ReportPlanTaskService
             $item->material = NoMaterialService::noMaterial($item->designation_id, $item->designationMaterial->isNotEmpty());
         }
 
-        $pdf = $this->makePdf($plan_tasks, $heading, $kitQuantity);
-        $pdf->Output('pi0.pdf', 'I');
-    }
+        $planTasks = $plan_tasks;
+        if ($withComposition) {
+            $planTasks->loadMissing('designationMaterial.material.unit', 'designationMaterial.designation');
+            $planTasks = app(MaterialService::class)->material($planTasks, 0, $sender_department, 'material_id', $order_name_id);
+        }
 
-    private function makePdf($planTasks, string $heading, int $kitQuantity): PlanTaskPdf
-    {
-        $pdf = new PlanTaskPdf('План', $heading);
+        $pdf = new PlanTaskPdf($withComposition ? 'План із розшифровкою вузлів' : 'План', $heading);
         $pdf->SetTopMargin(23);
         $pdf->AddPage();
-        $pdf->writeHTML(view('pdf.plan-task', compact('planTasks', 'kitQuantity'))->render());
-
-        return $pdf;
+        $template = $withComposition ? 'pdf.plan-task-composition' : 'pdf.plan-task';
+        $pdf->writeHTML(view($template, compact('planTasks', 'kitQuantity'))->render());
+        $pdf->Output($withComposition ? 'plan-composition.pdf' : 'pi0.pdf', 'I');
     }
 }

@@ -139,6 +139,18 @@ class PlanTaskController extends Controller
         );
     }
 
+    public function planTaskCompositionPdf($order_name_id, $sender_department, $receiver_department, ReportPlanTaskService $service, PlanTaskReportRequest $request)
+    {
+        $service->plan_task(
+            $order_name_id,
+            $sender_department,
+            $receiver_department,
+            $request->sectionId(),
+            (int) $request->validated('kit_quantity', 1),
+            withComposition: true,
+        );
+    }
+
     public function exportExcel($order_name_id,$sender_department_id, PlanTaskSpecificationNormService $service, PlanTaskReportRequest $request)
     {
         $fileName = $service->specificationNorm($order_name_id, $sender_department_id, $request->integer('receiver_department'), 'Excel', 0, 0, $request->sectionId());

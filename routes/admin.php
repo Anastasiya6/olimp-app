@@ -180,6 +180,8 @@ Route::post('task-detail', [ReportTaskController::class,'task'])->name('report.t
     Route::get('not-norm-for-material/{department}/{order_name_id}', [NotNormForMaterialController::class,'notNormForMaterial'])->name('not.norm.material');
     Route::get('delivery-note-plan/{sender_department}/{receiver_department}/{order_name_id}/{type_report_in}', [DeliveryNotePlanController::class,'deliveryNotePlan'])->name('delivery.notes.plan');
     Route::get('delivery-note/{sender_department}/{receiver_department}/{order_name_id}/{document_date}', [DeliveryNoteDocumentController::class,'deliveryNote'])->name('delivery.notes');
+    Route::get('delivery-note-order/{order_name_id}', [DeliveryNoteDocumentController::class, 'byOrder'])
+        ->whereNumber('order_name_id')->name('delivery.notes.order');
 
     Route::get('delivery-note/{designation}', [DeliveryNoteDesignationController::class,'deliveryNoteDesignation'])->name('delivery.notes.designation');
 //});

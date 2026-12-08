@@ -10,6 +10,7 @@ use App\Models\ReportApplicationStatement;
 use App\Repositories\Interfaces\OrderNameRepositoryInterface;
 use App\Services\HelpService\PDFService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
 
 class DeliveryNoteService
 {
@@ -83,6 +84,42 @@ class DeliveryNoteService
         $this->getPdf($delivery_notes_items,$delivery_notes_items);
 
     }
+    public function byOrder(int $orderId): Response
+    {
+        $order = OrderName::findOrFail($orderId);
+        $plan = PlanTask::where('order_name_id', $order->id)->whereNotNull('designation_id');
+        $details = (clone $plan)->with('designation')
+            ->orderBy('order_designationEntry')
+            ->orderBy('order_designationEntry_letters')
+            ->orderBy('id')
+            ->get()
+            ->unique('designation_id');
+
+        $quantitiesByDetail = DeliveryNote::where('order_name_id', $order->id)
+            ->whereIn('designation_id', $plan->select('designation_id'))
+            ->whereNotNull('document_date')
+            ->select('designation_id')
+            ->selectRaw('DATE(document_date) AS day, SUM(quantity) AS daily_quantity')
+            ->groupBy('designation_id')
+            ->groupByRaw('DATE(document_date)')
+            ->orderBy('day')
+            ->get()
+            ->groupBy('designation_id');
+
+        $dateColumns = max(1, $quantitiesByDetail->max(fn ($days) => $days->count()));
+        $pageWidth = max(297, 100 + 24 * $dateColumns);
+        $detailWidth = 100 * 76 / ($pageWidth - 24);
+
+        $pdf = new PlanTaskPdf('Здаточні за замовленням', 'Замовлення №' . $order->name);
+        $pdf->AddPage('L', [$pageWidth, 210]);
+        $pdf->writeHTML(view('pdf.delivery-notes-by-order', compact('details', 'quantitiesByDetail', 'dateColumns', 'detailWidth'))->render());
+
+        return response($pdf->Output('', 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="delivery-notes-order-' . $order->id . '.pdf"',
+        ]);
+    }
+
     public function getPdf($delivery_notes_items,$report_application_items)
     {
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);

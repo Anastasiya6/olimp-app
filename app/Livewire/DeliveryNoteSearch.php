@@ -15,6 +15,8 @@ class DeliveryNoteSearch extends Component
 
     public $searchTerm;
 
+    public string $filterOrder = '';
+
     public ?DeliveryNote $editingDeliveryNote = null;
     public int $editFormVersion = 0;
 
@@ -84,6 +86,11 @@ class DeliveryNoteSearch extends Component
         $this->resetPage();
     }
 
+    public function updatedFilterOrder(): void
+    {
+        $this->resetPage();
+    }
+
     protected function departments()
     {
         return Department::whereIn('id',array(2,3,5))->get();
@@ -98,24 +105,14 @@ class DeliveryNoteSearch extends Component
     {
         $searchTerm = '%' . trim($this->searchTerm) . '%';
 
-        if ($searchTerm == '%%') {
-
-            return DeliveryNote
-                ::with('orderName','senderDepartment','receiverDepartment','designation','creator:id,name','updater:id,name')
-                ->orderBy('updated_at','desc')
-                ->paginate(25);
-
-        } else {
-
-            return DeliveryNote
-                ::whereHas('designation', function ($query) use ($searchTerm) {
-                    $query->where('designation', 'like', $searchTerm)
-                        ->orderByRaw("CAST(designation AS SIGNED)");
-                })
-                ->with('orderName','senderDepartment','receiverDepartment','designation','creator:id,name','updater:id,name')
-                ->orderBy('updated_at','desc')
-                ->paginate(25);
-        }
+        return DeliveryNote::with('orderName', 'senderDepartment', 'receiverDepartment', 'designation', 'creator:id,name', 'updater:id,name')
+            ->when($this->filterOrder !== '', fn ($query) => $query->where('order_name_id', $this->filterOrder))
+            ->when($searchTerm !== '%%', fn ($query) => $query->whereHas(
+                'designation',
+                fn ($designation) => $designation->where('designation', 'like', $searchTerm),
+            ))
+            ->orderBy('updated_at', 'desc')
+            ->paginate(25);
     }
 
     public function render()

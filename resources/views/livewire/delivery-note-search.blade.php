@@ -64,6 +64,12 @@
                 <a target="_blank" href="{{ route('report.not.in.application.statement', ['sender_department' => $selectedDepartmentSender, 'order_name_id' => $selectedOrder]) }}" class="catalog-button catalog-button-secondary">
                     Нема у відомості застос.
                 </a>
+
+                @if($selectedOrder)
+                    <a target="_blank" href="{{ route('delivery.notes.order', ['order_name_id' => $selectedOrder]) }}" class="catalog-button catalog-button-secondary">
+                        Здаточні за замовленням (PDF)
+                    </a>
+                @endif
             </div>
 
         </div>
@@ -75,6 +81,15 @@
         <x-catalog.panel>
         <div class="flex flex-wrap items-center gap-3">
             <input type="text" wire:model.live="searchTerm" wire:keydown="updateSearch" aria-label="Пошук по номеру деталі" placeholder="Пошук по номеру деталі" class="compact-search rounded-md border-gray-300"/>
+            <div class="w-full sm:w-48">
+                <label for="delivery-note-filter-order" class="sr-only">Замовлення</label>
+                <select id="delivery-note-filter-order" wire:model.live="filterOrder" class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
+                    <option value="">Усі замовлення</option>
+                    @foreach($order_names as $order)
+                        <option value="{{ $order->id }}">{{ $order->name }}</option>
+                    @endforeach
+                </select>
+            </div>
             <a target="_blank" href="{{ route('delivery.notes.designation', ['designation' => $searchTerm == null ? '0' : $searchTerm]) }}" class="catalog-button catalog-button-secondary">
                 Деталь у здаточних
             </a>

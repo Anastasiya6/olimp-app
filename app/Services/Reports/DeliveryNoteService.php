@@ -106,13 +106,23 @@ class DeliveryNoteService
             ->get()
             ->groupBy('designation_id');
 
-        $dateColumns = max(1, $quantitiesByDetail->max(fn ($days) => $days->count()));
-        $pageWidth = max(297, 100 + 24 * $dateColumns);
-        $detailWidth = 100 * 76 / ($pageWidth - 24);
+        $kitCount = max(1, (int) $order->quantity);
+        $detailWidth = 16;
+        $dateAreaWidth = 100 - $detailWidth;
+        $dateColumnWidth = 100 / $kitCount;
+        $maxDeliveryColumns = (int) $quantitiesByDetail->max(fn ($days) => $days->count());
 
         $pdf = new PlanTaskPdf('Здаточні за замовленням', 'Замовлення №' . $order->name);
-        $pdf->AddPage('L', [$pageWidth, 210]);
-        $pdf->writeHTML(view('pdf.delivery-notes-by-order', compact('details', 'quantitiesByDetail', 'dateColumns', 'detailWidth'))->render());
+        $pdf->AddPage('L', 'A4');
+        $pdf->writeHTML(view('pdf.delivery-notes-by-order', compact(
+            'details',
+            'quantitiesByDetail',
+            'kitCount',
+            'detailWidth',
+            'dateAreaWidth',
+            'dateColumnWidth',
+            'maxDeliveryColumns',
+        ))->render());
 
         return response($pdf->Output('', 'S'), 200, [
             'Content-Type' => 'application/pdf',

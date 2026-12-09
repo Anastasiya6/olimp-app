@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\DesignationSearch;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,6 +22,10 @@ class DesignationModalTest extends TestCase
         });
         config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
         DB::purge('sqlite');
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+        });
         Schema::create('designations', function (Blueprint $table) {
             $table->id();
             $table->string('designation');
@@ -28,6 +33,8 @@ class DesignationModalTest extends TestCase
             $table->string('route')->nullable();
             $table->string('code_1c')->nullable();
             $table->integer('type')->default(0);
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
         DB::table('designations')->insert([
@@ -35,6 +42,30 @@ class DesignationModalTest extends TestCase
             ['id' => 2, 'designation' => '200', 'name' => 'Виріб Б', 'type' => 0],
             ['id' => 3, 'designation' => '300', 'name' => 'Інший тип', 'type' => 1],
         ]);
+    }
+
+    public function test_product_list_shows_the_creator_and_latest_editor(): void
+    {
+        DB::table('users')->insert([
+            ['id' => 1, 'name' => 'Product Creator'],
+            ['id' => 2, 'name' => 'Product Editor'],
+        ]);
+
+        $this->actingAs(User::findOrFail(1))
+            ->post(route('designations.store'), ['designation' => '400', 'name' => 'New Product'])
+            ->assertRedirect(route('designations.index'));
+        $id = DB::table('designations')->where('designation', '400')->value('id');
+        $this->assertDatabaseHas('designations', ['id' => $id, 'created_by' => 1, 'updated_by' => 1]);
+
+        $this->actingAs(User::findOrFail(2))
+            ->put(route('designations.update', $id), ['designation' => '400', 'name' => 'Updated Product'])
+            ->assertRedirect(route('designations.index'));
+        $this->assertDatabaseHas('designations', ['id' => $id, 'created_by' => 1, 'updated_by' => 2]);
+        $this->assertDatabaseHas('designations', ['id' => 1, 'created_by' => null, 'updated_by' => null]);
+
+        Livewire::test(DesignationSearch::class)
+            ->set('searchTermChto', '400')
+            ->assertSeeInOrder(['Updated Product', 'Product Creator', 'Product Editor']);
     }
 
     public function test_modal_editing_loads_selected_product_and_refreshes_form(): void

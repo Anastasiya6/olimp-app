@@ -16,7 +16,7 @@ class PlanTaskReportHeading
             ? 'Усі ділянки'
             : 'Ділянка '.Section::findOrFail($sectionId)->number;
         $brigade = $includeBrigade
-            ? ' · Бригада '.($brigadeItem?->number ?? 'усі')
+            ? ' · '.($brigadeItem === null ? 'Усі бригади' : 'Бригада '.$brigadeItem->number)
             : '';
 
         return "Замовлення {$orderName} · З цеху {$senderNumber} · {$receiver} · {$section}{$brigade}";

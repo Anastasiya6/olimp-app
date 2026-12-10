@@ -162,6 +162,17 @@ class PlanTaskController extends Controller
         );
     }
 
+    public function planTaskBlankPdf($order_name_id, $sender_department, $receiver_department, ReportPlanTaskService $service, PlanTaskReportRequest $request)
+    {
+        $service->plan_task_blank(
+            $order_name_id,
+            $sender_department,
+            $receiver_department,
+            $request->sectionId(),
+            $request->brigadeId(),
+        );
+    }
+
     public function exportExcel($order_name_id,$sender_department_id, PlanTaskSpecificationNormService $service, PlanTaskReportRequest $request)
     {
         $fileName = $service->specificationNorm(

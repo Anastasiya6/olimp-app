@@ -124,6 +124,10 @@
                             План із розшифровкою вузлів у PDF
                         </button>
                         <button type="submit" class="catalog-button catalog-button-secondary"
+                            formaction="{{ route('plan-tasks.blank', $reportFilters) }}">
+                            Пустографка плану у PDF
+                        </button>
+                        <button type="submit" class="catalog-button catalog-button-secondary"
                             formaction="{{ route('plan-task.specification.norm', $normFilters + ['type_report_in' => 'Pdf']) }}">
                             Специфіковані норми у PDF
                         </button>

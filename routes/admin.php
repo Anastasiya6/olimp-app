@@ -174,6 +174,7 @@ Route::post('task-detail', [ReportTaskController::class,'task'])->name('report.t
 
     Route::get('plan-task-all/{order_name_id}/{sender_department}/{receiver_department}', [PlanTaskController::class,'planTaskPdf'])->name('plan-tasks.all');
     Route::get('plan-task-composition/{order_name_id}/{sender_department}/{receiver_department}', [PlanTaskController::class, 'planTaskCompositionPdf'])->name('plan-tasks.composition');
+    Route::get('plan-task-blank/{order_name_id}/{sender_department}/{receiver_department}', [PlanTaskController::class, 'planTaskBlankPdf'])->name('plan-tasks.blank');
 
     Route::get('plan-task-export/{order_name_id}/{department}', [PlanTaskController::class,'exportExcel'])->name('plan-tasks.export');
 

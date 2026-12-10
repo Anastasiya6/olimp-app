@@ -23,6 +23,8 @@ class PlanTaskCreateRequest extends FormRequest
             'sender_department_id' => ['required_with:section_id', 'integer'],
             'section_id' => ['nullable', 'integer', Rule::exists('sections', 'id')
                 ->where('department_id', $this->integer('sender_department_id'))],
+            'brigade_id' => ['nullable', 'integer', Rule::exists('brigades', 'id')
+                ->where('section_id', $this->integer('section_id'))],
         ];
     }
 

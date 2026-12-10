@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+[x-cloak] { display: none !important; }
+
 .stock-movements-responsive { min-width: 0; }
 .stock-movements-responsive .catalog-table { width: 100%; min-width: 0; table-layout: fixed; }
 .stock-movements-responsive .catalog-table th,

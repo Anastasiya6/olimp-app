@@ -18,6 +18,7 @@ class PlanTask extends Model
         'designation_id',
         'sender_department_id',
         'section_id',
+        'brigade_id',
         'receiver_department_id',
         'order_name_id',
         'order_designationEntry',
@@ -70,5 +71,10 @@ class PlanTask extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function brigade(): BelongsTo
+    {
+        return $this->belongsTo(Brigade::class);
     }
 }

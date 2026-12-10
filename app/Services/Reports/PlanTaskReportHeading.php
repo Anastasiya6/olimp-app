@@ -2,17 +2,23 @@
 
 namespace App\Services\Reports;
 
+use App\Models\Brigade;
 use App\Models\Section;
 
 class PlanTaskReportHeading
 {
-    public static function make($orderName, $senderNumber, $receiverNumber, ?int $sectionId): string
+    public static function make($orderName, $senderNumber, $receiverNumber, ?int $sectionId, ?int $brigadeId = null, bool $includeBrigade = false): string
     {
+        $brigadeItem = $brigadeId === null ? null : Brigade::with('section')->findOrFail($brigadeId);
+        $sectionId = $brigadeItem?->section_id ?? $sectionId;
         $receiver = $receiverNumber === null ? 'Усі цехи-отримувачі' : "У цех {$receiverNumber}";
         $section = $sectionId === null
-            ? 'Всі ділянки'
+            ? 'Усі ділянки'
             : 'Ділянка '.Section::findOrFail($sectionId)->number;
+        $brigade = $includeBrigade
+            ? ' · Бригада '.($brigadeItem?->number ?? 'усі')
+            : '';
 
-        return "Замовлення {$orderName} · З цеху {$senderNumber} · {$receiver} · {$section}";
+        return "Замовлення {$orderName} · З цеху {$senderNumber} · {$receiver} · {$section}{$brigade}";
     }
 }

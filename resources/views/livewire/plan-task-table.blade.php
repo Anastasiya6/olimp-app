@@ -9,7 +9,7 @@
                             {{ $order_name->name }}
                         </option>
                     @endforeach
-                </select></div><div class="w-full sm:w-32"><label for="plan-filter-1" class="mb-1 block text-sm font-medium text-slate-700">Цех відправник</label><select id="plan-filter-1" wire:model.change="sender_department_id" name="department_id1" class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
+                </select></div><div class="w-full sm:w-32"><label for="plan-filter-1" class="mb-1 block text-sm font-medium text-slate-700">Цех відправн.</label><select id="plan-filter-1" wire:model.change="sender_department_id" name="department_id1" class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
                     @foreach($departments as $department)
                         <option value="{{ $department->id }}"
                         @if($department->id == $sender_department_id) selected @endif>
@@ -26,7 +26,16 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="w-full sm:w-32"><label for="plan-filter-2" class="mb-1 block text-sm font-medium text-slate-700">Цех отримувач</label><select id="plan-filter-2" wire:model="receiver_department_id" wire:change="updateSearch" name="department_id2" class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
+                <div class="w-full sm:w-36">
+                    <label for="plan-filter-brigade" class="mb-1 block text-sm font-medium text-slate-700">Бригада відправника</label>
+                    <select id="plan-filter-brigade" wire:key="plan-filter-brigade-{{ $sender_department_id }}-{{ $senderSectionId }}" wire:model.change="senderBrigadeId" @disabled($senderSectionId === '') class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
+                        <option value="">{{ $senderSectionId === '' ? 'Спершу виберіть ділянку' : 'Усі бригади' }}</option>
+                        @foreach($senderBrigades as $brigade)
+                            <option value="{{ $brigade->id }}">{{ $brigade->section?->number ?? '—' }} — {{ $brigade->number }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="w-full sm:w-32"><label for="plan-filter-2" class="mb-1 block text-sm font-medium text-slate-700">Цех отрим.</label><select id="plan-filter-2" wire:model="receiver_department_id" wire:change="updateSearch" name="department_id2" class="h-9 w-full rounded-md border-slate-300 py-1.5 text-sm focus:border-teal-600 focus:ring-teal-600">
                     <option value="0">
                         Всі цеха
                     </option>
@@ -37,7 +46,7 @@
                         </option>
                     @endforeach
                 </select></div><div class="flex flex-wrap items-center gap-x-2 gap-y-1 pb-1"><div class="flex items-center gap-1"><input type="checkbox" wire:model="with_purchased" id="with_purchased" wire:change="updateSearch">
-                            <label for="with_purchased" class="whitespace-nowrap text-sm font-semibold text-gray-800">З покупними</label></div><div class="flex items-center gap-1"><input type="checkbox" wire:model="with_material_purchased" id="with_material_purchased" wire:change="updateSearch">
+                            <label for="with_purchased" class="whitespace-nowrap text-sm font-semibold text-gray-800">З покупн.</label></div><div class="flex items-center gap-1"><input type="checkbox" wire:model="with_material_purchased" id="with_material_purchased" wire:change="updateSearch">
                             <label for="with_material_purchased" class="whitespace-nowrap text-sm font-semibold text-gray-800">Заміна матеріалів</label></div></div>
 <div class="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
 <x-catalog.button x-on:click="$dispatch('open-modal', 'plan-reports')" aria-haspopup="dialog" class="catalog-reports-button shrink-0">
@@ -79,6 +88,16 @@
                             <dt class="text-slate-600">Ділянка</dt>
                             <dd class="font-semibold">{{ $senderSections->firstWhere('id', $senderSectionId)?->number ?? 'Усі ділянки' }}</dd>
                         </div>
+                        <div class="flex items-baseline gap-1.5">
+                            <dt class="text-slate-600">Бригада</dt>
+                            <dd class="font-semibold">
+                                @if($senderBrigadeId !== '')
+                                    {{ $senderBrigades->firstWhere('id', $senderBrigadeId)?->number ?? '—' }}
+                                @else
+                                    Усі бригади
+                                @endif
+                            </dd>
+                        </div>
                     </dl>
                     <form method="get" target="_blank" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
                         @php
@@ -95,6 +114,7 @@
                         @if($senderSectionId !== '')
                             <input type="hidden" name="section_id" value="{{ $senderSectionId }}">
                         @endif
+                        <input type="hidden" name="brigade_id" value="{{ $senderBrigadeId }}">
                         <button type="submit" class="catalog-button catalog-button-secondary"
                             formaction="{{ route('plan-tasks.all', $reportFilters) }}">
                             План у PDF
@@ -129,7 +149,7 @@
                     <thead>
                     <tr>
                         <th scope="col">
-                            Матеріал
+                            Мате-<br>ріал
                         </th>
                         <th scope="col">
                             Деталь
@@ -147,11 +167,12 @@
                             Замовл.
                         </th>
                         <th scope="col">
-                            Цех відправник
+                            Цех відправн.
                         </th>
                         <th scope="col" class="plan-sender-section-column">Ділянка<br>відправн.</th>
+                        <th scope="col">Бригада<br>відправн.</th>
                         <th scope="col">
-                            Цех отримувач
+                            Цех отрим.
                         </th>
                         <th scope="col">
                            Додано
@@ -194,6 +215,9 @@
                             </td>
                             <td class="align-middle">
                                 {{ $item->section?->number ?? '—' }}
+                            </td>
+                            <td class="align-middle">
+                                {{ $item->brigade?->number ?? '—' }}
                             </td>
                             <td class="align-middle">
                                 {{ $item->receiverDepartment->number??'' }}

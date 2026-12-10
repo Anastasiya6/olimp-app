@@ -27,6 +27,7 @@ class PlanTaskService
                     'type' => $request->type,
                     'sender_department_id' => $request->sender_department_id,
                     'section_id' => $request->section_id,
+                    'brigade_id' => $request->brigade_id,
                     'receiver_department_id' => $request->receiver_department_id,
                     'with_purchased' => $request->with_purchased,
                     'comment' => $request->comment,
@@ -41,6 +42,7 @@ class PlanTaskService
         $planTask->quantity_total = $request->quantity_total;
         $planTask->with_purchased = $request->with_purchased;
         $planTask->comment = $request->comment;
+        $planTask->brigade_id = $request->brigade_id;
         $planTask->save();
     }
 }

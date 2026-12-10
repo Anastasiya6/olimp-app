@@ -3,31 +3,46 @@
 namespace App\Services\Reports;
 use App\Models\Department;
 use App\Models\OrderName;
+use App\Models\Brigade;
 use App\Models\PlanTask;
 use App\Services\HelpService\MaterialService;
 use App\Services\HelpService\NoMaterialService;
 
 class ReportPlanTaskService
 {
-    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null, int $kitQuantity = 1, bool $withComposition = false)
+    public function plan_task($order_name_id, $sender_department, $receiver_department, ?int $sectionId = null, int $kitQuantity = 1, bool $withComposition = false, ?int $brigadeId = null)
     {
         $heading = PlanTaskReportHeading::make(
             OrderName::findOrFail($order_name_id)->name,
             Department::findOrFail($sender_department)->number,
             $receiver_department == 0 ? null : Department::findOrFail($receiver_department)->number,
             $sectionId,
+            $brigadeId,
+            true,
         );
 
-        $plan_tasks = PlanTask
-            ::where('order_name_id', $order_name_id)
+        $planTasksQuery = PlanTask::query()
+            ->where('order_name_id', $order_name_id)
             ->where('sender_department_id', $sender_department)
             ->when($receiver_department!= 0, function ($query) use ($receiver_department) {
                 return $query->where('receiver_department_id', $receiver_department);
             })
-            ->when($sectionId !== null, fn ($query) => $query->where('section_id', $sectionId))
-            ->with('designation', 'designationMaterial', 'orderName', 'senderDepartment', 'receiverDepartment')
-            ->orderBy('order_designationEntry')
-            ->orderBy('order_designationEntry_letters')
+            ->when($sectionId !== null, fn ($query) => $query->where('plan_tasks.section_id', $sectionId))
+            ->when($brigadeId !== null, fn ($query) => $query->where('plan_tasks.brigade_id', $brigadeId))
+            ->with('designation', 'designationMaterial', 'orderName', 'senderDepartment', 'receiverDepartment');
+
+        if ($brigadeId === null) {
+            $planTasksQuery
+                ->leftJoin('brigades', 'plan_tasks.brigade_id', '=', 'brigades.id')
+                ->select('plan_tasks.*')
+                ->orderByRaw('CASE WHEN brigades.id IS NULL THEN 1 ELSE 0 END')
+                ->orderByRaw('CAST(brigades.number AS UNSIGNED)')
+                ->orderBy('brigades.number');
+        }
+
+        $plan_tasks = $planTasksQuery
+            ->orderBy('plan_tasks.order_designationEntry')
+            ->orderBy('plan_tasks.order_designationEntry_letters')
             ->get();
 
         foreach ($plan_tasks as $item) {

@@ -52,7 +52,7 @@ class PlanTaskSpecificationNormService
 
     }
 
-    public function specificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null, int $kitQuantity = 1)
+    public function specificationNorm($order_name_id,$sender_department_id,$receiver_department_id,$type_report_in,$with_purchased,$with_material_purchased, ?int $sectionId = null, int $kitQuantity = 1, ?int $brigadeId = null)
     {
         $this->sender_department_id = $sender_department_id;
 
@@ -64,7 +64,7 @@ class PlanTaskSpecificationNormService
 
         $this->receiver_department_number = $this->departmentRepository->getByDepartmentIdFirst($this->receiver_department_id)?->number;
 
-        $records = $this->planTaskRepository->getByOrderDepartments($this->order_name_id,$this->sender_department_id,$this->receiver_department_id,$sectionId);
+        $records = $this->planTaskRepository->getByOrderDepartments($this->order_name_id,$this->sender_department_id,$this->receiver_department_id,$sectionId,$brigadeId);
 
         if($with_purchased == 1 || $with_material_purchased == 1){
             $records = $records->map(function ($task) use($with_purchased,$with_material_purchased){
@@ -78,21 +78,21 @@ class PlanTaskSpecificationNormService
 
         if($type_report_in === 'Pdf'){
 
-            $this->getPdf($records, $sectionId, $kitQuantity);
+            $this->getPdf($records, $sectionId, $kitQuantity, $brigadeId);
 
         }elseif($type_report_in === 'Excel'){
 
-            return $this->getExcel($records, $sectionId, $kitQuantity);
+            return $this->getExcel($records, $sectionId, $kitQuantity, $brigadeId);
 
         }
 
     }
 
-    private function getPdf($materials, ?int $sectionId, int $kitQuantity)
+    private function getPdf($materials, ?int $sectionId, int $kitQuantity, ?int $brigadeId)
     {
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
 
-        $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId);
+        $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId, $brigadeId, true);
         $rows = $materials->map(function ($item) use ($kitQuantity) {
             [$kitCalculation, $totalWithCoefficient] = PlanTaskKitNorm::calculate($item, $kitQuantity);
 
@@ -116,13 +116,13 @@ class PlanTaskSpecificationNormService
         $pdf->Output('specification_norm_' . $order_number->name . '.pdf', 'I');
     }
 
-    private function getExcel($materials, ?int $sectionId, int $kitQuantity)
+    private function getExcel($materials, ?int $sectionId, int $kitQuantity, ?int $brigadeId)
     {
         // Новый объект Spreadsheet
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $order_number = $this->orderNameRepository->getByOrderFirst($this->order_name_id);
-        $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId);
+        $heading = PlanTaskReportHeading::make($order_number->name, $this->sender_department_number, $this->receiver_department_number, $sectionId, $brigadeId, true);
         $sheet->mergeCells('A1:G1');
         $sheet->setCellValue('A1', $heading);
 

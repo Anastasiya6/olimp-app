@@ -6,6 +6,7 @@ use App\Models\DeliveryNote;
 use App\Models\Department;
 use App\Models\Order;
 use App\Models\OrderName;
+use App\Models\Brigade;
 use App\Models\ReportApplicationStatement;
 use App\Models\Section;
 use App\Services\HelpService\NoMaterialService;
@@ -41,6 +42,8 @@ class PlanTaskTable extends Component
             'receiver_department_id' => $receiverId,
             'sender_department' => Department::find($senderId)?->number ?? '',
             'receiver_department' => Department::find($receiverId)?->number ?? '',
+            'section_id' => $this->editingPlanTask?->section_id,
+            'brigade_id' => $this->editingPlanTask?->brigade_id,
         ];
         $this->planFormLoaded = true;
         $this->planFormVersion++;
@@ -60,6 +63,8 @@ class PlanTaskTable extends Component
     public $sender_department_id;
 
     public string $senderSectionId = '';
+
+    public string $senderBrigadeId = '';
 
     #[Session]
     public $receiver_department_id;
@@ -142,10 +147,17 @@ class PlanTaskTable extends Component
     public function updatedSenderDepartmentId(): void
     {
         $this->senderSectionId = '';
+        $this->senderBrigadeId = '';
         $this->updateSearch();
     }
 
     public function updatedSenderSectionId(): void
+    {
+        $this->senderBrigadeId = '';
+        $this->updateSearch();
+    }
+
+    public function updatedSenderBrigadeId(): void
     {
         $this->updateSearch();
     }
@@ -280,12 +292,13 @@ class PlanTaskTable extends Component
         return PlanTask::where('order_name_id', $this->selectedOrder)
             ->where('sender_department_id', $this->sender_department_id)
             ->when($this->senderSectionId !== '', fn ($query) => $query->where('section_id', $this->senderSectionId))
+            ->when($this->senderBrigadeId !== '', fn ($query) => $query->where('brigade_id', $this->senderBrigadeId))
             ->when($this->receiver_department_id != 0, fn ($query) => $query->where('receiver_department_id', $this->receiver_department_id))
             ->when($searchTerm !== '', fn ($query) => $query->whereHas('designation', function ($query) use ($searchTerm) {
                 $query->where('designation', 'like', '%'.$searchTerm.'%')
                     ->orderByRaw('CAST(designation AS SIGNED)');
             }))
-            ->with('designationEntry', 'section')
+            ->with('designationEntry', 'section', 'brigade')
             ->orderBy('updated_at', 'desc')
             ->orderBy('order_designationEntry_letters')
             ->orderBy('order_designationEntry')
@@ -298,8 +311,16 @@ class PlanTaskTable extends Component
             'order_names'=> OrderName::where('is_order', 1)->orderBy('name')->get(),
             'departments' => Department::all(),
             'senderSections' => Section::where('department_id', $this->sender_department_id)->orderBy('number')->get(['id', 'number']),
+            'senderBrigades' => $this->senderSectionId !== ''
+                ? Brigade::where('section_id', $this->senderSectionId)
+                    ->with('section')->orderBy('number')->get(['id', 'number', 'section_id'])
+                : collect(),
             'sections' => $this->planFormLoaded
                 ? Section::where('department_id', $this->planFormData['sender_department_id'])->orderBy('number')->get(['id', 'number'])
+                : collect(),
+            'brigades' => $this->planFormLoaded
+                ? Brigade::whereHas('section', fn ($query) => $query->where('department_id', $this->planFormData['sender_department_id']))
+                    ->with('section')->orderBy('number')->get()
                 : collect(),
             'items' => $this->planTasks(),
             ]);

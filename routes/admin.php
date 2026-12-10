@@ -84,6 +84,7 @@ use Illuminate\Support\Facades\Route;
     Route::resource('designations', DesignationController::class);
     Route::resource('departments', DepartmentController::class);
     Route::resource('sections', SectionController::class);
+    Route::resource('brigades', \App\Http\Controllers\Admin\BrigadeController::class)->except('show');
     Route::resource('type_units', TypeUnitController::class);
     Route::resource('material_coefficients', MaterialCoefficientController::class);
 

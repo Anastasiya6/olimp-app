@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PlanTaskCreateRequest;
 use App\Http\Requests\PlanTaskReportRequest;
 use App\Models\Department;
+use App\Models\Brigade;
 use App\Models\OrderName;
 use App\Models\PlanTask;
 use App\Models\Section;
@@ -56,6 +57,7 @@ class PlanTaskController extends Controller
             'receiver_department_id' => $receiver_department_id,
             'departments' => Department::orderBy('number')->get(),
             'sections' => Section::where('department_id', $sender_department_id)->orderBy('number')->get(['id', 'number']),
+            'brigades' => Brigade::whereHas('section', fn ($query) => $query->where('department_id', $sender_department_id))->orderBy('number')->get(),
             'order_number' => $order_number,
             'sender_department' => Department::where('id', $sender_department_id)->first()->number,
             'receiver_department' => Department::where('id', $receiver_department_id)->first()?->number ?? '',
@@ -89,6 +91,8 @@ class PlanTaskController extends Controller
        return view('administrator::include.plan-tasks.edit',[
             'item' => $plan_task,
             'sections' => Section::where('department_id', $plan_task->sender_department_id)->orderBy('number')->get(['id', 'number']),
+            'brigades' => Brigade::whereHas('section', fn ($query) => $query->where('department_id', $plan_task->sender_department_id))
+                ->orderBy('number')->get(),
             'order_name_id' => $plan_task->order_name_id,
             'sender_department_id' => $plan_task->sender_department_id,
             'receiver_department_id' => $plan_task->receiver_department_id,
@@ -107,12 +111,17 @@ class PlanTaskController extends Controller
         $validated = $request->validate([
             'section_id' => ['nullable', 'integer', Rule::exists('sections', 'id')
                 ->where('department_id', $planTask->sender_department_id)],
+            'brigade_id' => ['nullable', 'integer', Rule::exists('brigades', 'id')
+                ->where('section_id', $request->integer('section_id'))],
         ], [
             'section_id.integer' => 'Виберіть ділянку цеху відправника.',
             'section_id.exists' => 'Виберіть ділянку цеху відправника.',
         ]);
         if (array_key_exists('section_id', $validated)) {
             $planTask->section_id = $validated['section_id'];
+        }
+        if (array_key_exists('brigade_id', $validated)) {
+            $planTask->brigade_id = $validated['brigade_id'];
         }
         $service->update($planTask,$request);
 
@@ -136,6 +145,7 @@ class PlanTaskController extends Controller
             $receiver_department,
             $request->sectionId(),
             (int) $request->validated('kit_quantity', 1),
+            brigadeId: $request->brigadeId(),
         );
     }
 
@@ -148,12 +158,16 @@ class PlanTaskController extends Controller
             $request->sectionId(),
             (int) $request->validated('kit_quantity', 1),
             withComposition: true,
+            brigadeId: $request->brigadeId(),
         );
     }
 
     public function exportExcel($order_name_id,$sender_department_id, PlanTaskSpecificationNormService $service, PlanTaskReportRequest $request)
     {
-        $fileName = $service->specificationNorm($order_name_id, $sender_department_id, $request->integer('receiver_department'), 'Excel', 0, 0, $request->sectionId());
+        $fileName = $service->specificationNorm(
+            $order_name_id, $sender_department_id, $request->integer('receiver_department'), 'Excel', 0, 0,
+            $request->sectionId(), brigadeId: $request->brigadeId(),
+        );
 
         // Возврат файла для скачивания (опционально)
         return response()->download($fileName)->deleteFileAfterSend(true);

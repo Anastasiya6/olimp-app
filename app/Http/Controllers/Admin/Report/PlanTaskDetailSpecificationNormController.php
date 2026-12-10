@@ -14,6 +14,7 @@ class PlanTaskDetailSpecificationNormController extends Controller
             $order_name_id, $sender_department, $receiver_department, $type_report_in,
             $with_purchased, $with_material_purchased, $request->sectionId(),
             (int) $request->validated('kit_quantity', 1),
+            brigadeId: $request->brigadeId(),
         );
     }
 }

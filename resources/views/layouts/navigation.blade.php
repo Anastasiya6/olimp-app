@@ -4,6 +4,7 @@
             ['label' => 'Матеріал 1С', 'route' => 'import-materials.index'],
             ['label' => 'Цеха', 'route' => 'departments.index'],
             ['label' => 'Ділянки', 'route' => 'sections.index'],
+            ['label' => 'Бригади', 'route' => 'brigades.index'],
             ['label' => 'Од. вимірювання', 'route' => 'type_units.index'],
             ['label' => 'Коефіцієнти', 'route' => 'material_coefficients.index'],
             ['label' => 'Співробітники', 'route' => 'users.index'],

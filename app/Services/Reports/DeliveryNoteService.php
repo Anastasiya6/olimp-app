@@ -110,6 +110,8 @@ class DeliveryNoteService
         $detailWidth = 16;
         $dateAreaWidth = 100 - $detailWidth;
         $dateColumnWidth = 100 / $kitCount;
+        $dateColumnWidthMm = 273 * $dateAreaWidth / 100 / $kitCount;
+        $dateFontSize = min(9, max(5, $dateColumnWidthMm / 1.8));
         $maxDeliveryColumns = (int) $quantitiesByDetail->max(fn ($days) => $days->count());
 
         $pdf = new PlanTaskPdf('Здаточні за замовленням', 'Замовлення №' . $order->name);
@@ -121,6 +123,7 @@ class DeliveryNoteService
             'detailWidth',
             'dateAreaWidth',
             'dateColumnWidth',
+            'dateFontSize',
             'maxDeliveryColumns',
         ))->render());
 

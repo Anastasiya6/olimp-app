@@ -21,10 +21,12 @@
                     <td colspan="{{ $kitCount }}" width="{{ $dateAreaWidth }}%">—</td>
                 @else
                     @for($column = 0; $column < $maxDeliveryColumns; $column++)
-                        <td width="{{ $dateColumnWidth * $dateAreaWidth / 100 }}%" align="C" border="LRB" cellpadding="0" nowrap="nowrap" style="font-size: 4pt; text-align: center; white-space: nowrap;">
+                        <td width="{{ $dateColumnWidth * $dateAreaWidth / 100 }}%" align="C" border="LRB" cellpadding="0" style="font-size: {{ $dateFontSize }}pt; font-weight: normal; text-align: center;">
                             @if(isset($days[$column]))
-                                <div align="center">{{ \Illuminate\Support\Carbon::parse($days[$column]->day)->format('d.m.Y') }}</div>
-                                <div align="center"><b style="font-size: 11pt;">{{ $days[$column]->daily_quantity }}</b></div>
+                                @php($date = \Illuminate\Support\Carbon::parse($days[$column]->day))
+                                <span style="font-size: {{ $dateFontSize }}pt; font-weight: normal;">{{ $date->format('d.m.') }}</span><br />
+                                <span style="font-size: {{ $dateFontSize }}pt; font-weight: normal;">{{ $date->format('Y') }}</span><br />
+                                <span style="font-size: 11pt; font-weight: bold;">{{ $days[$column]->daily_quantity }}</span>
                             @endif
                         </td>
                     @endfor

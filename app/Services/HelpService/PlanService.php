@@ -10,52 +10,25 @@ class PlanService
 {
     public static function getDetailFromPlan($designation_id,$order_name_id)
     {
-        $designationId = $designation_id;
-        $orderId = $order_name_id;
+        $planTasks = PlanTask::where('designation_id', $designation_id)
+            ->where('order_name_id', $order_name_id)
+            ->get();
 
-        $checked = [];
+        $parents = ReportApplicationStatement::where('designation_entry_id', $designation_id)
+            ->where('order_name_id', $order_name_id)
+            ->get();
 
-        while ($designationId && !in_array($designationId, $checked)) {
-
-            $checked[] = $designationId;
-
-            $planTask = PlanTask::where('designation_id', $designationId)
-                ->where('order_name_id', $orderId)
-                ->first();
-
-            if ($planTask) {
-                return collect([$planTask]);
-            }
-
-            $reports = ReportApplicationStatement::where('designation_entry_id', $designationId)
-                ->where('order_name_id', $orderId)
-                ->get();
-
-            if ($reports->isEmpty()) {
-                $reports = Specification::where('designation_entry_id', $designationId)
-                    ->get();
-            }
-
-            if ($reports->isEmpty()) {
-                break;
-            }
-
-            $planTasks = collect();
-
-            foreach ($reports as $report) {
-
-                $tasks = self::getFromSpecification($report->designation_id,$orderId);
-                if ($tasks) {
-                    $planTasks = $planTasks->merge($tasks);
-                }
-            }
-            if ($planTasks->isNotEmpty()) {
-
-                return $planTasks;
-            }
-            break;
+        if ($parents->isEmpty()) {
+            $parents = Specification::where('designation_entry_id', $designation_id)->get();
         }
 
+        foreach ($parents as $parent) {
+            $planTasks = $planTasks->merge(
+                self::getFromSpecification($parent->designation_id, $order_name_id)
+            );
+        }
+
+        return $planTasks->unique('id')->values();
     }
 
     public static function getFromSpecification($designationId, $orderId, &$checked = [])
@@ -68,13 +41,11 @@ class PlanService
 
         $tasks = collect();
 
-        $planTask = PlanTask::where('designation_id', $designationId)
+        $planTasks = PlanTask::where('designation_id', $designationId)
             ->where('order_name_id', $orderId)
-            ->first();
+            ->get();
 
-        if ($planTask) {
-            $tasks->push($planTask);
-        }
+        $tasks = $tasks->merge($planTasks);
 
         $specifications = Specification::where('designation_entry_id', $designationId)
             ->get();
@@ -87,35 +58,4 @@ class PlanService
 
         return $tasks;
     }
-//    public static function getFromSpecification($designation_id,$orderId){
-//
-//        $designationId = $designation_id;
-//
-//        $checked = [];
-//
-//        while ($designationId && !in_array($designationId, $checked)){
-//
-//            $checked[] = $designationId;
-//
-//            $planTask = PlanTask::where('designation_id', $designationId)
-//                ->where('order_name_id', $orderId)
-//                ->first();
-//
-//            if ($planTask) {
-//                //dd( $planTask,$designationId);
-//                return $planTask;
-//            }
-//
-//            $specification = Specification::where('designation_entry_id', $designationId)
-//                ->first();
-//
-//           // dd($specification,$designationId);
-//            if (!$specification) {
-//                break;
-//            }
-//
-//            $designationId = $specification->designation_id;
-//        }
-//       // dd($checked);
-//    }
 }

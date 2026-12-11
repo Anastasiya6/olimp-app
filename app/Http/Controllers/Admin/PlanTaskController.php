@@ -170,6 +170,7 @@ class PlanTaskController extends Controller
             $receiver_department,
             $request->sectionId(),
             $request->brigadeId(),
+            (int) $request->validated('kit_quantity', 1),
         );
     }
 

@@ -1,8 +1,11 @@
+@php($blank = $blank ?? false)
 <table width="100%" cellpadding="4" cellspacing="0" border="0.5">
     <thead>
         <tr style="font-weight: bold; background-color: #e8efed;">
             <th width="{{ $detailWidth }}%">Деталь за планом</th>
-            @if($maxDeliveryColumns > 0)
+            @if($blank)
+                <th colspan="{{ $kitCount }}" width="{{ $dateAreaWidth }}%">Графи за комплектами</th>
+            @elseif($maxDeliveryColumns > 0)
                 <th colspan="{{ $maxDeliveryColumns }}" width="{{ $dateColumnWidth * $dateAreaWidth * $maxDeliveryColumns / 100 }}%">Дата документа / кількість</th>
             @else
                 <th width="{{ $dateAreaWidth }}%">Дата документа / кількість</th>
@@ -22,7 +25,7 @@
                 @else
                     @for($column = 0; $column < $maxDeliveryColumns; $column++)
                         <td width="{{ $dateColumnWidth * $dateAreaWidth / 100 }}%" align="C" border="LRB" cellpadding="0" style="font-size: {{ $dateFontSize }}pt; font-weight: normal; text-align: center;">
-                            @if(isset($days[$column]))
+                            @if(!$blank && isset($days[$column]))
                                 @php($date = \Illuminate\Support\Carbon::parse($days[$column]->day))
                                 <span style="font-size: {{ $dateFontSize }}pt; font-weight: normal;">{{ $date->format('d.m.') }}</span><br />
                                 <span style="font-size: {{ $dateFontSize }}pt; font-weight: normal;">{{ $date->format('Y') }}</span><br />

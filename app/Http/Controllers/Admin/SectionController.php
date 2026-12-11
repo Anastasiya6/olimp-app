@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 //use App\Http\Requests\DesignationCreateRequest;
 use App\Http\Requests\SectionCreateRequest;
 use App\Models\Department;
+use App\Models\PlanTask;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -94,9 +95,18 @@ class SectionController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Section $section)
     {
-        //
+        if ($section->brigades()->exists() || PlanTask::where('section_id', $section->id)->exists()) {
+            return redirect()->route($this->route.'.index')->with(
+                'error',
+                'Не можна видалити ділянку, оскільки до неї прив’язані бригади або записи плану.'
+            );
+        }
+
+        $section->delete();
+
+        return redirect()->route($this->route.'.index')->with('status', 'Ділянку видалено.');
     }
 
 }

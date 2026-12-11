@@ -10,7 +10,7 @@ use App\Services\HelpService\NoMaterialService;
 
 class ReportPlanTaskService
 {
-    public function plan_task_blank($orderNameId, $senderDepartmentId, $receiverDepartmentId, ?int $sectionId = null, ?int $brigadeId = null): void
+    public function plan_task_blank($orderNameId, $senderDepartmentId, $receiverDepartmentId, ?int $sectionId = null, ?int $brigadeId = null, int $kitQuantity = 1): void
     {
         $order = OrderName::findOrFail($orderNameId);
         $sender = Department::findOrFail($senderDepartmentId);
@@ -37,30 +37,13 @@ class ReportPlanTaskService
             ->orderBy('plan_tasks.order_designationEntry')
             ->orderBy('plan_tasks.order_designationEntry_letters')
             ->orderBy('plan_tasks.id')
-            ->get()
-            ->unique('designation_id');
+            ->get();
 
         $kitCount = max(1, (int) $order->quantity);
-        $detailWidth = 16;
-        $dateAreaWidth = 100 - $detailWidth;
-        $dateColumnWidth = 100 / $kitCount;
-        $dateColumnWidthMm = 273 * $dateAreaWidth / 100 / $kitCount;
-        $dateFontSize = min(9, max(5, $dateColumnWidthMm / 1.8));
-        $maxDeliveryColumns = $kitCount;
-        $quantitiesByDetail = collect();
 
         $pdf = new PlanTaskPdf('Пустографка плану', $heading);
         $pdf->AddPage('L', 'A4');
-        $pdf->writeHTML(view('pdf.delivery-notes-by-order', compact(
-            'details',
-            'quantitiesByDetail',
-            'kitCount',
-            'detailWidth',
-            'dateAreaWidth',
-            'dateColumnWidth',
-            'dateFontSize',
-            'maxDeliveryColumns',
-        ) + ['blank' => true])->render());
+        $pdf->writeHTML(view('pdf.plan-task-blank', compact('details', 'kitCount', 'kitQuantity'))->render());
         $pdf->Output('plan-blank-' . $order->id . '.pdf', 'I');
     }
 

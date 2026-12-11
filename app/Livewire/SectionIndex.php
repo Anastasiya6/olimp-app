@@ -11,6 +11,10 @@ class SectionIndex extends Component
 {
     public ?Section $editingSection = null;
 
+    public ?int $deletingSectionId = null;
+
+    public string $deletingSectionName = '';
+
     public int $editFormVersion = 0;
 
     public function mount()
@@ -29,6 +33,14 @@ class SectionIndex extends Component
         $this->editFormVersion++;
         $this->resetValidation();
         $this->dispatch('section-edit-open');
+    }
+
+    public function requestDeleteSection(int $id): void
+    {
+        $section = Section::findOrFail($id);
+        $this->deletingSectionId = $section->id;
+        $this->deletingSectionName = $section->number;
+        $this->dispatch('open-modal', 'delete-section');
     }
 
     public function render()

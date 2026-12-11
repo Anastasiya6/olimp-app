@@ -1,4 +1,10 @@
 <div x-data="{}" x-on:section-edit-open.window="$dispatch('open-modal', 'edit-section')">
+    @if(session('error'))
+        <div role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</div>
+    @endif
+    @if(session('status'))
+        <div role="status" class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+    @endif
     <x-catalog.panel class="mb-5">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-end">
             <x-catalog.button x-on:click="$dispatch('open-modal', 'create-section')" aria-haspopup="dialog" variant="primary" class="catalog-add-button shrink-0 lg:mb-1">
@@ -25,6 +31,10 @@
                 <td class="break-words">{{ $item->chief?->name ?? '—' }}</td>
                 <td>
                     <x-catalog.button wire:click="editSection({{ $item->id }})" wire:loading.attr="disabled" wire:target="editSection" aria-haspopup="dialog">Редагувати</x-catalog.button>
+                    <x-catalog.button variant="danger" aria-haspopup="dialog"
+                        wire:click="requestDeleteSection({{ $item->id }})" wire:loading.attr="disabled" wire:target="requestDeleteSection">
+                        Видалити
+                    </x-catalog.button>
                 </td>
             </tr>
         @empty
@@ -60,4 +70,23 @@
             </x-modal>
         </div>
     @endforeach
+    <x-modal name="delete-section" maxWidth="md" focusable>
+        <form method="POST" action="{{ route('sections.destroy', $deletingSectionId ?? 0) }}">
+            @csrf
+            @method('DELETE')
+            <div role="dialog" aria-modal="true" aria-labelledby="delete-section-title">
+                <div class="border-b border-[#bfd8d1] bg-[#e3f1ee] px-5 py-4">
+                    <h3 id="delete-section-title" class="text-xl font-bold text-[#174a47]">Підтвердження видалення</h3>
+                </div>
+                <div class="p-5">
+                    <p class="text-sm text-slate-700">Дійсно видалити ділянку <strong>{{ $deletingSectionName }}</strong>?</p>
+                    <p class="mt-2 text-sm text-slate-600">Якщо до ділянки прив’язані бригади або записи плану, видалення буде скасовано.</p>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-[#d4e5e0] px-5 py-4">
+                    <x-catalog.button type="button" x-on:click="$dispatch('close')">Скасувати</x-catalog.button>
+                    <x-catalog.button type="submit" variant="danger">Видалити</x-catalog.button>
+                </div>
+            </div>
+        </form>
+    </x-modal>
 </div>

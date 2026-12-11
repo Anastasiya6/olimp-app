@@ -33,15 +33,6 @@ class ReportPlanTaskService
             ->when($brigadeId !== null, fn ($query) => $query->where('plan_tasks.brigade_id', $brigadeId))
             ->with('designation');
 
-        if ($brigadeId === null) {
-            $detailsQuery
-                ->leftJoin('brigades', 'plan_tasks.brigade_id', '=', 'brigades.id')
-                ->select('plan_tasks.*')
-                ->orderByRaw('CASE WHEN brigades.id IS NULL THEN 1 ELSE 0 END')
-                ->orderByRaw('CAST(brigades.number AS UNSIGNED)')
-                ->orderBy('brigades.number');
-        }
-
         $details = $detailsQuery
             ->orderBy('plan_tasks.order_designationEntry')
             ->orderBy('plan_tasks.order_designationEntry_letters')
@@ -93,15 +84,6 @@ class ReportPlanTaskService
             ->when($sectionId !== null, fn ($query) => $query->where('plan_tasks.section_id', $sectionId))
             ->when($brigadeId !== null, fn ($query) => $query->where('plan_tasks.brigade_id', $brigadeId))
             ->with('designation', 'designationMaterial', 'orderName', 'senderDepartment', 'receiverDepartment');
-
-        if ($brigadeId === null) {
-            $planTasksQuery
-                ->leftJoin('brigades', 'plan_tasks.brigade_id', '=', 'brigades.id')
-                ->select('plan_tasks.*')
-                ->orderByRaw('CASE WHEN brigades.id IS NULL THEN 1 ELSE 0 END')
-                ->orderByRaw('CAST(brigades.number AS UNSIGNED)')
-                ->orderBy('brigades.number');
-        }
 
         $plan_tasks = $planTasksQuery
             ->orderBy('plan_tasks.order_designationEntry')

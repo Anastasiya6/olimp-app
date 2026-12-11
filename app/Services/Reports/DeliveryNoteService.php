@@ -114,7 +114,10 @@ class DeliveryNoteService
         $dateFontSize = min(9, max(5, $dateColumnWidthMm / 1.8));
         $maxDeliveryColumns = (int) $quantitiesByDetail->max(fn ($days) => $days->count());
 
-        $pdf = new PlanTaskPdf('Здаточні за замовленням', 'Замовлення №' . $order->name);
+        $pdf = new PlanTaskPdf(
+            'Здаточні за замовленням',
+            'Замовлення №' . $order->name,
+        );
         $pdf->AddPage('L', 'A4');
         $pdf->writeHTML(view('pdf.delivery-notes-by-order', compact(
             'details',

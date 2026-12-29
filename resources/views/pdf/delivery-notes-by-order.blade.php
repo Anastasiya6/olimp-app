@@ -3,6 +3,7 @@
     <thead>
         <tr style="font-weight: bold; background-color: #e8efed;">
             <th width="{{ $detailWidth }}%">Деталь за планом</th>
+            <th width="{{ $applicabilityWidth }}%" align="center">Застосовн.</th>
             @if($blank)
                 <th colspan="{{ $kitCount }}" width="{{ $dateAreaWidth }}%">Графи за комплектами</th>
             @elseif($maxDeliveryColumns > 0)
@@ -20,6 +21,7 @@
             @php($days = $quantitiesByDetail->get($task->designation_id, collect()))
             <tr nobr="true">
                 <td width="{{ $detailWidth }}%"><b>{{ $task->designation?->designation ?? '—' }}</b><br>{{ $task->designation?->name }}</td>
+                <td width="{{ $applicabilityWidth }}%" align="center">{{ $task->quantity }} × {{ $kitCount }} = {{ $task->quantity * $kitCount }}</td>
                 @if($maxDeliveryColumns === 0)
                     <td colspan="{{ $kitCount }}" width="{{ $dateAreaWidth }}%">—</td>
                 @else
@@ -39,7 +41,7 @@
                 @endif
             </tr>
         @empty
-            <tr><td colspan="2">У плані вибраного замовлення немає деталей.</td></tr>
+            <tr><td colspan="3">У плані вибраного замовлення немає деталей.</td></tr>
         @endforelse
     </tbody>
 </table>

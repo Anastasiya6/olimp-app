@@ -115,7 +115,8 @@ class DeliveryNoteService
 
         $kitCount = max(1, (int) $order->quantity);
         $detailWidth = 16;
-        $dateAreaWidth = 100 - $detailWidth;
+        $applicabilityWidth = 10;
+        $dateAreaWidth = 100 - $detailWidth - $applicabilityWidth;
         $dateColumnWidth = 100 / $kitCount;
         $dateColumnWidthMm = 273 * $dateAreaWidth / 100 / $kitCount;
         $dateFontSize = min(9, max(5, $dateColumnWidthMm / 1.8));
@@ -131,6 +132,7 @@ class DeliveryNoteService
             'quantitiesByDetail',
             'kitCount',
             'detailWidth',
+            'applicabilityWidth',
             'dateAreaWidth',
             'dateColumnWidth',
             'dateFontSize',

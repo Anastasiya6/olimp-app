@@ -165,7 +165,7 @@
                             Застосов-<br>ність
                         </th>
                         <th scope="col">
-                            Заг. кіл-ть
+                            Заг.<br>кіл-ть
                         </th>
                         <th scope="col">
                             Замовл.
@@ -182,8 +182,10 @@
                            Додано
                         </th>
                         <th scope="col">
-                           З покуп.
+                           З<br>покуп.
                         </th>
+                        <th scope="col" class="plan-author-column">Створив</th>
+                        <th scope="col" class="plan-author-column">Остання<br>зміна</th>
                         <th scope="col" class="plan-actions-column">Дії</th>
                     </tr>
                     </thead>
@@ -238,6 +240,8 @@
                                     <input type="checkbox" disabled  name="with_purchased" @if($item->with_purchased) checked @endif id="exactMatchCheckbox" value="1">
                                 </div>
                             </td>
+                            <td class="plan-author-column align-middle">{{ $item->creator?->name ?? '—' }}</td>
+                            <td class="plan-author-column align-middle">{{ $item->updater?->name ?? '—' }}</td>
                             <td class="plan-actions-column align-middle">
                                 <div class="flex items-center justify-end gap-1">
                                     <x-catalog.button wire:click="openPlanForm({{ $item->id }})" wire:loading.attr="disabled" wire:target="openPlanForm" aria-haspopup="dialog">Редагувати</x-catalog.button>

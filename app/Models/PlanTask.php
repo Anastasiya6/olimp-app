@@ -11,6 +11,23 @@ class PlanTask extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $planTask): void {
+            if (auth()->check()) {
+                $planTask->created_by = auth()->id();
+                $planTask->updated_by = auth()->id();
+            }
+        });
+
+        static::updating(function (self $planTask): void {
+            $planTask->created_by = $planTask->getOriginal('created_by');
+            if (auth()->check()) {
+                $planTask->updated_by = auth()->id();
+            }
+        });
+    }
+
     protected $fillable = [
         'quantity',
         'quantity_total',
@@ -81,5 +98,15 @@ class PlanTask extends Model
     public function deliveryNotes(): HasMany
     {
         return $this->hasMany(DeliveryNote::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

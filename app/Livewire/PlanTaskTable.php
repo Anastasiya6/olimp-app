@@ -298,7 +298,7 @@ class PlanTaskTable extends Component
                 $query->where('designation', 'like', '%'.$searchTerm.'%')
                     ->orderByRaw('CAST(designation AS SIGNED)');
             }))
-            ->with('designationEntry', 'section', 'brigade')
+            ->with('designationEntry', 'section', 'brigade', 'creator', 'updater')
             ->orderBy('updated_at', 'desc')
             ->orderBy('order_designationEntry_letters')
             ->orderBy('order_designationEntry')

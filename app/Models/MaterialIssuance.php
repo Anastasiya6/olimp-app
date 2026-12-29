@@ -52,6 +52,7 @@ class MaterialIssuance extends Model
         'issued_by_employee',
         'status',
         'plan_task_designation_id',
+        'plan_task_id',
         'issued_by_user_id',
         'received_by_user_id'
     ];
@@ -64,6 +65,11 @@ class MaterialIssuance extends Model
     public function planTaskDesignation(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Designation::class, 'plan_task_designation_id');
+    }
+
+    public function planTask(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(PlanTask::class);
     }
 
     public function designationMaterial(): HasMany

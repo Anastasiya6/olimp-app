@@ -152,7 +152,7 @@
                         З покуп.
                     </th>
                     <th scope="col" class="delivery-note-material-replacement-column">
-                        Заміна матер.
+                        Заміна<br>матеріалів
                     </th>
                     <th scope="col">Ділян-<br>ка</th>
                     <th scope="col">Бриг.</th>

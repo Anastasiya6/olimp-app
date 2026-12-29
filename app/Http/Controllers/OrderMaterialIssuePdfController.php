@@ -41,7 +41,7 @@ class OrderMaterialIssuePdfController extends Controller
         return Pdf::loadView('pdf.order-material-issue', [
             'order' => $order,
             'reportTitle' => $reportTitle,
-            'rows' => $service->summarize($items),
+            'rows' => $service->summarize($items, includeDeliveryNotes: true),
             'generatedAt' => now(),
             'postedOnly' => request()->boolean('posted_only'),
             'dateFrom' => $dateFrom,

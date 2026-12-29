@@ -51,7 +51,7 @@
                     </div>
                 </x-modal>
                 <x-modal name="issuance-reports" maxWidth="2xl" focusable>
-                    <div x-data="{ postedOnly: false }" role="dialog" aria-modal="true" aria-labelledby="issuance-reports-title">
+                    <div x-data="{ postedOnly: false, reportOrder: @js($selectedOrder) }" role="dialog" aria-modal="true" aria-labelledby="issuance-reports-title">
                         <div class="flex items-center justify-between gap-3 border-b border-[#bfd8d1] bg-[#e3f1ee] px-5 py-4">
                             <h3 id="issuance-reports-title" class="text-xl font-bold text-[#174a47]">Звіти видачі матеріалів</h3>
                             <button type="button" x-on:click="$dispatch('close')" aria-label="Закрити звіти"
@@ -77,7 +77,7 @@
                             </div>
                             <div>
                                 <label for="issuance-report-order" class="block text-sm text-gray-700">Замовлення</label>
-                                <select id="issuance-report-order" name="order_id" required
+                                <select id="issuance-report-order" name="order_id" x-model="reportOrder" required
                                     class="mt-1 block w-full rounded-md border-gray-300">
                                     @foreach($order_names as $order_name)
                                         <option value="{{ $order_name->id }}" @selected((string) $selectedOrder === (string) $order_name->id)>{{ $order_name->name }}</option>
@@ -99,20 +99,21 @@
                         <div class="mt-5 border-t border-[#d4e5e0] pt-4">
                             <label for="issuance-report-recipient" class="block text-sm text-gray-700">Отримувач матеріалів</label>
                             <form method="GET" action="{{ route('material.issue.recipient.generate') }}" target="_blank" rel="noopener"
-                                class="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center">
+                                class="mt-1 flex items-end gap-3">
                                 <input type="hidden" name="posted_only" value="1" x-bind:disabled="!postedOnly">
+                                <input type="hidden" name="order_name_id" x-bind:value="reportOrder">
                                 <select id="issuance-report-recipient" name="recipient" required
-                                    class="block w-full min-w-0 rounded-md border-gray-300 sm:flex-1">
+                                    class="block w-full min-w-0 flex-1 rounded-md border-gray-300">
                                     <option value="">Оберіть отримувача</option>
                                     @foreach($recipients as $recipient)
                                         <option value="{{ $recipient->id }}">{{ $recipient->name }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="shrink-0 catalog-button catalog-report-action-button">
-                                    Звіт по отримувачу
+                                <button type="submit" class="shrink-0 whitespace-nowrap catalog-button catalog-report-action-button px-3 text-sm">
+                                    Звіт по замовленню і отримувачу
                                 </button>
                             </form>
-                            <p class="mt-2 text-xs text-gray-500">За весь час, за всіма замовленнями та ручними видачами.</p>
+                            <p class="mt-2 text-xs text-gray-500">Звіт включає видачі вибраному отримувачу в межах вибраного замовлення.</p>
                         </div>
                         <div class="mt-5 flex justify-end border-t border-[#d4e5e0] pt-4">
                             <button type="button" x-on:click="$dispatch('close')"

@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use App\Models\Section;
 
 class SectionCreateRequest extends FormRequest
 {
@@ -21,8 +23,11 @@ class SectionCreateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $section = $this->route('section');
+        $sectionId = $section instanceof Section ? $section->id : $section;
+
         return [
-            'number' => 'required|unique:sections,number',
+            'number' => ['required', 'string', 'max:5', Rule::unique('sections', 'number')->ignore($sectionId)],
             'chief_user_id' => ['required', 'integer', 'exists:users,id'],
             'department_id' => ['required', 'integer', 'exists:departments,id'],
         ];

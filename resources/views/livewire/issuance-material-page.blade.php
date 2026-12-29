@@ -181,7 +181,7 @@
                                             <option value="">— Оберіть деталь —</option>
 
                                             @foreach($planDetails as $task)
-                                                <option value="{{ $task->designation_id }}">
+                                                <option value="{{ $task->id }}">
                                                     {{ $task->designation->designation }} — застосовність: {{ $task->quantity }}
                                                 </option>
                                             @endforeach

@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\MaterialIssuance;
 use App\Models\MaterialIssuanceItem;
 use App\Models\OrderName;
+use App\Models\PlanTask;
 use App\Models\User;
 use App\Services\HelpService\MaterialService;
 use App\Services\HelpService\PlanService;
@@ -91,7 +92,13 @@ class IssuanceMaterialPage extends Component
             $this->all_materials = $materialService->material(collect([$issuance]),1,5,'issuance',$this->order_name_id);
 
             $this->generated = true;
-            $this->planDesignationName = $issuance->planTaskDesignation?->designation;
+            $this->selectedPlanTask = $issuance->plan_task_id
+                ?? PlanTask::query()
+                    ->where('order_name_id', $issuance->order_name_id)
+                    ->where('designation_id', $issuance->plan_task_designation_id)
+                    ->value('id');
+            $this->planDesignationName = $issuance->planTask?->designation?->designation
+                ?? $issuance->planTaskDesignation?->designation;
             $this->loadSelectedMaterials();
         } else {
             $lastIssuance = MaterialIssuance::byDesignation()->latest('id')->first();
@@ -105,6 +112,7 @@ class IssuanceMaterialPage extends Component
     public function loadPlanDesignation(){
 
         $this->planDesignationName = null;
+        $this->selectedPlanTask = null;
         $this->planDetails = collect();
         if (
             $this->designation_id &&
@@ -186,18 +194,22 @@ class IssuanceMaterialPage extends Component
             'quantity' => 'required|numeric|min:1',
         ]);
 
-        $plan_task_designation_id = null;
+        $planTask = null;
 
         if ($this->planDetails->isNotEmpty()) {
 
             // якщо знайшлася лише одна деталь
             if ($this->planDetails->count() === 1) {
-                $plan_task_designation_id = $this->planDetails->first()->designation_id;
+                $planTask = $this->planDetails->first();
             } else {
                 // якщо декілька — беремо вибір користувача
-                $plan_task_designation_id = $this->selectedPlanTask;
+                $this->validate([
+                    'selectedPlanTask' => ['required', 'integer', 'in:'.$this->planDetails->pluck('id')->implode(',')],
+                ]);
+                $planTask = $this->planDetails->firstWhere('id', (int) $this->selectedPlanTask);
             }
         }
+        $this->selectedPlanTask = $planTask?->id;
 
         $materialIssuance = MaterialIssuance::create([
             'order_name_id' => $this->order_name_id,
@@ -208,7 +220,8 @@ class IssuanceMaterialPage extends Component
             'quantity' => $this->quantity,
             'received_by_user_id' => $this->received_by_user_id,
             'issued_by_user_id' => $this->issued_by_user_id,
-            'plan_task_designation_id' => $plan_task_designation_id
+            'plan_task_designation_id' => $planTask?->designation_id,
+            'plan_task_id' => $planTask?->id,
         ]);
         $this->materialIssuanceId = $materialIssuance->id;
 

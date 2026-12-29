@@ -26,12 +26,14 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 10%">Код 1С</th>
-                <th style="width: 12%">Артикул 1С</th>
-                <th style="width: 34%">Матеріал</th>
+                <th style="width: 8%">Код 1С</th>
+                <th style="width: 10%">Артикул 1С</th>
+                <th style="width: 25%">Матеріал</th>
                 <th style="width: 7%">Од. вим.</th>
-                <th style="width: 13%">Видано всього</th>
-                <th style="width: 24%">Документи видачі</th>
+                <th style="width: 10%">Видано всього</th>
+                <th style="width: 13%">Документи видачі</th>
+                <th style="width: 13%">Здаточні</th>
+                {{-- <th style="width: 14%">Кількість всього</th> --}}
             </tr>
         </thead>
         <tbody>
@@ -43,10 +45,12 @@
                     <td>{{ $row['unit'] }}</td>
                     <td class="quantity">{{ rtrim(rtrim(number_format($row['quantity'], 6, ',', ' '), '0'), ',') }}</td>
                     <td>{{ implode(', ', $row['documents']) }}</td>
+                    <td>{{ !empty($row['delivery_notes']) ? implode(', ', $row['delivery_notes']) : '—' }}</td>
+                    {{-- <td class="quantity">{{ rtrim(rtrim(number_format($row['delivery_quantity'], 6, ',', ' '), '0'), ',') }}</td> --}}
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty">За цим замовленням немає матеріалів у проведених документах видачі.</td>
+                    <td colspan="7" class="empty">За цим замовленням немає матеріалів у проведених документах видачі.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -35,7 +35,7 @@
                 <th style="width: 10%">Видано всього</th>
                 <th style="width: 17%">Документи видачі</th>
                 <th style="width: 18%">Здаточні</th>
-                <th style="width: 10%">Кількість всього</th>
+                {{-- <th style="width: 10%">Кількість всього</th> --}}
             </tr>
         </thead>
         <tbody>
@@ -48,11 +48,11 @@
                     <td class="quantity">{{ rtrim(rtrim(number_format($row['quantity'], 6, ',', ' '), '0'), ',') }}</td>
                     <td>{{ implode(', ', $row['documents']) }}</td>
                     <td>{{ !empty($row['delivery_notes']) ? implode(', ', $row['delivery_notes']) : '—' }}</td>
-                    <td class="quantity">{{ rtrim(rtrim(number_format($row['delivery_quantity'], 6, ',', ' '), '0'), ',') }}</td>
+                    {{-- <td class="quantity">{{ rtrim(rtrim(number_format($row['delivery_quantity'], 6, ',', ' '), '0'), ',') }}</td> --}}
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="empty">Для цього отримувача немає матеріалів у документах видачі.</td>
+                    <td colspan="7" class="empty">Для цього отримувача немає матеріалів у документах видачі.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -23,13 +23,14 @@
                     <ul class="absolute z-50 bg-white border-gray-300 w-full rounded-md mt-2 text-gray-700 text-sm divide-y divide-gray-200 max-h-[200px]  overflow-y-auto">
                         @forelse ($searchResults as $result)
                             <li>
-                                <a href="#" wire:click.prevent="selectSearch({{ $result['id'] }}, @js($result['name']))"
-                                   wire:key="{{ $result['id'] }}"
-                                   class="flex items-center px-4 py-4 hover:bg-gray-200 transition ease-in-out duration-150">
+                                <button type="button"
+                                        wire:key="import-material-result-{{ $result['id'] }}"
+                                        wire:click="selectSearch({{ $result['id'] }}, @js($result['name']))"
+                                        class="flex w-full items-center px-4 py-4 text-left hover:bg-gray-200 transition ease-in-out duration-150">
                                     <div class="ml-4 leading-tight">
                                         <div class="text-gray-600">{{ $result['name'] }}</div>
                                     </div>
-                                </a>
+                                </button>
 
                             </li>
                         @empty

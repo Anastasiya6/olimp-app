@@ -151,11 +151,11 @@
                     <th scope="col">
                         З покуп.
                     </th>
-                    <th scope="col">
-                        Заміна матеріал.
+                    <th scope="col" class="delivery-note-material-replacement-column">
+                        Заміна матер.
                     </th>
-                    <th scope="col">Ділянка</th>
-                    <th scope="col">Бригада</th>
+                    <th scope="col">Ділян-<br>ка</th>
+                    <th scope="col">Бриг.</th>
                     <th scope="col" class="document-author-column">Створив</th>
                     <th scope="col" class="document-author-column">Остання<br>зміна</th>
                     <th scope="col">Дії</th>
@@ -192,7 +192,7 @@
                         <td class="text-center">
                             <input type="checkbox" disabled @if($item->with_purchased) checked @endif class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
                         </td>
-                        <td class="text-center">
+                        <td class="delivery-note-material-replacement-column text-center">
                             <input type="checkbox" disabled @if($item->with_material_purchased) checked @endif class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
                         </td>
                         <td class="whitespace-nowrap">{{ $item->planTask?->section?->number ?? '—' }}</td>

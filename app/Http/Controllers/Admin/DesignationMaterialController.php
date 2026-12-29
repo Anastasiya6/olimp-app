@@ -34,9 +34,14 @@ class DesignationMaterialController extends Controller
      */
     public function create()
     {
+       $departments = Department::all();
+       $lastDepartmentId = DesignationMaterial::query()->latest('id')->value('department_id');
+       $defaultDepartment = $departments->firstWhere('id', $lastDepartmentId)?->number
+           ?? Department::DEFAULT_DEPARTMENT;
+
        return view('administrator::include.designation-material.create', [
-            'departments' => Department::all(),
-            'default_department' => Department::DEFAULT_DEPARTMENT,
+            'departments' => $departments,
+            'default_department' => $defaultDepartment,
             'route' => $this->route]);
     }
 

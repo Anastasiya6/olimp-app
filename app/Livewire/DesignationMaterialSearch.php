@@ -78,10 +78,15 @@ class DesignationMaterialSearch extends Component
 
     public function render()
     {
+        $departments = Department::all();
+        $lastDepartmentId = DesignationMaterial::query()->latest('id')->value('department_id');
+        $defaultDepartment = $departments->firstWhere('id', $lastDepartmentId)?->number
+            ?? Department::DEFAULT_DEPARTMENT;
+
         return view('livewire.designation-material-search',[
             'items' => $this->designationMaterials(),
-            'departments' => Department::all(),
-            'default_department' => Department::DEFAULT_DEPARTMENT,
+            'departments' => $departments,
+            'default_department' => $defaultDepartment,
             'route' => 'designation-materials']);
     }
 }

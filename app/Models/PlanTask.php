@@ -77,4 +77,9 @@ class PlanTask extends Model
     {
         return $this->belongsTo(Brigade::class);
     }
+
+    public function deliveryNotes(): HasMany
+    {
+        return $this->hasMany(DeliveryNote::class);
+    }
 }

@@ -84,10 +84,15 @@ class DeliveryNoteService
         $this->getPdf($delivery_notes_items,$delivery_notes_items);
 
     }
-    public function byOrder(int $orderId): Response
+    public function byOrder(int $orderId, int $senderDepartmentId, int $receiverDepartmentId): Response
     {
         $order = OrderName::findOrFail($orderId);
-        $plan = PlanTask::where('order_name_id', $order->id)->whereNotNull('designation_id');
+        $senderDepartment = Department::findOrFail($senderDepartmentId);
+        $receiverDepartment = Department::findOrFail($receiverDepartmentId);
+        $plan = PlanTask::where('order_name_id', $order->id)
+            ->where('sender_department_id', $senderDepartment->id)
+            ->where('receiver_department_id', $receiverDepartment->id)
+            ->whereNotNull('designation_id');
         $details = (clone $plan)->with('designation')
             ->orderBy('order_designationEntry')
             ->orderBy('order_designationEntry_letters')
@@ -96,6 +101,8 @@ class DeliveryNoteService
             ->unique('designation_id');
 
         $quantitiesByDetail = DeliveryNote::where('order_name_id', $order->id)
+            ->where('sender_department_id', $senderDepartment->id)
+            ->where('receiver_department_id', $receiverDepartment->id)
             ->whereIn('designation_id', $plan->select('designation_id'))
             ->whereNotNull('document_date')
             ->select('designation_id')

@@ -18,6 +18,7 @@ class DeliveryNote extends Model
         'designation_id',
         'quantity',
         'order_name_id',
+        'plan_task_id',
         'sender_department_id',
         'receiver_department_id',
         'material_id',
@@ -73,6 +74,11 @@ class DeliveryNote extends Model
     public function orderName()
     {
         return $this->belongsTo(OrderName::class);
+    }
+
+    public function planTask(): BelongsTo
+    {
+        return $this->belongsTo(PlanTask::class);
     }
 
     public function department(): BelongsTo

@@ -105,7 +105,16 @@ class DeliveryNoteSearch extends Component
     {
         $searchTerm = '%' . trim($this->searchTerm) . '%';
 
-        return DeliveryNote::with('orderName', 'senderDepartment', 'receiverDepartment', 'designation', 'creator:id,name', 'updater:id,name')
+        return DeliveryNote::with(
+            'orderName',
+            'senderDepartment',
+            'receiverDepartment',
+            'designation',
+            'planTask.section',
+            'planTask.brigade',
+            'creator:id,name',
+            'updater:id,name',
+        )
             ->when($this->filterOrder !== '', fn ($query) => $query->where('order_name_id', $this->filterOrder))
             ->when($searchTerm !== '%%', fn ($query) => $query->whereHas(
                 'designation',
